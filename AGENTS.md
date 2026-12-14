@@ -1,0 +1,55 @@
+# M&M Burger project rules
+
+## Stack
+
+- Use Next.js, TypeScript, Tailwind CSS, Supabase (Postgres, Auth, Realtime, and Storage), and Resend for email.
+- Deploy the application on Vercel.
+- Add Stripe last. Do not add Stripe yet.
+
+## Localization
+
+- German is the default language.
+- Keep all UI text in `next-intl` messages or a simple dictionary so English can be added later. Do not hard-code user-facing copy in components.
+
+## Money and server authority
+
+- Store all money as integer cents in EUR. Never use floating-point values for money.
+- Calculate every price and total on the server. Never trust prices supplied by the client.
+
+## Time and locations
+
+- Use the `Europe/Berlin` timezone for opening hours and order times.
+- Every menu item, category, order, and setting must belong to a location (branch). The application is multi-branch from the start.
+
+## Access model
+
+- Supported roles are `customer`, `manager`, and `owner`.
+- Managers may access only their assigned branches.
+- Owners may access all branches.
+- Guests without an account may also place orders.
+
+## Security and code quality
+
+- Enable Supabase Row Level Security on every table.
+- Use the Supabase service-role key only on the server. Never expose it to the browser.
+- Validate all input with Zod.
+- Keep code small, typed, and commented where logic is non-obvious.
+- Keep each commit focused on one feature.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

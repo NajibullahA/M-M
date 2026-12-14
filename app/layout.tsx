@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import { Bebas_Neue, Manrope } from "next/font/google";
+import { Suspense } from "react";
+
+import { Footer } from "@/components/footer";
+import { AuthenticatedHeader, Header } from "@/components/header";
+import { siteConfig } from "@/config/site";
+import { de } from "@/messages/de";
+
+import "./globals.css";
+
+const bodyFont = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const headingFont = Bebas_Neue({
+  variable: "--font-bebas",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: de.metadata.title,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: de.metadata.description,
+  applicationName: siteConfig.name,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "de_DE",
+    url: "/",
+    siteName: siteConfig.name,
+    title: de.metadata.title,
+    description: de.metadata.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: de.metadata.title,
+    description: de.metadata.description,
+  },
+};
+
+const restaurantJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  name: siteConfig.name,
+  description: siteConfig.description,
+  url: siteConfig.url,
+  telephone: siteConfig.phone.display,
+  servesCuisine: "Burger",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: siteConfig.address.street,
+    postalCode: siteConfig.address.postalCode,
+    addressLocality: siteConfig.address.city,
+    addressCountry: siteConfig.address.countryCode,
+  },
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: siteConfig.rating.value,
+    reviewCount: siteConfig.rating.reviewCount,
+    bestRating: 5,
+  },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="de"
+      className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col">
+        <a
+          href="#main-content"
+          className="bg-charcoal text-cream focus:outline-ember fixed top-3 left-3 z-[100] -translate-y-24 rounded-full px-5 py-3 font-bold transition focus:translate-y-0 focus:outline-2 focus:outline-offset-2"
+        >
+          {de.accessibility.skipToContent}
+        </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(restaurantJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        <Suspense fallback={<Header />}>
+          <AuthenticatedHeader />
+        </Suspense>
+        {children}
+        <Footer />
+      </body>
+    </html>
+  );
+}
