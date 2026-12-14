@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { logoutAction } from "@/actions/auth";
+import { CartIndicator } from "@/components/cart-indicator";
 import { CartIcon, UserIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
@@ -62,18 +63,12 @@ export function Header({ auth = null }: { auth?: HeaderAuth }) {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <Link
-            href="/"
+            href="/bestellen"
             aria-label={de.accessibility.cart}
             className={iconLinkClass}
           >
             <CartIcon className="size-5" />
-            <span className="sr-only">{de.accessibility.cartCount}</span>
-            <span
-              aria-hidden="true"
-              className="bg-ember grid size-5 place-items-center rounded-full text-[0.65rem] font-black text-white"
-            >
-              0
-            </span>
+            <CartIndicator />
           </Link>
 
           {auth ? (

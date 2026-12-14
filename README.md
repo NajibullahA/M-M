@@ -47,7 +47,7 @@ Email confirmation, magic-link, and recovery emails must remain enabled in Supab
 
 ## Supabase database
 
-Migrations live in `supabase/migrations`, and local example data lives in `supabase/seed.sql`. The seed contains only `[DUMMY]` products priced at `0` cents and leaves ordering paused.
+Migrations live in `supabase/migrations`, and local example data lives in `supabase/seed.sql`. The seed contains only `[DUMMY]` products priced at `0` cents. Ordering is enabled for the Mengede example branch and paused for the second example branch.
 
 ### Run locally
 

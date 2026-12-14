@@ -7,7 +7,7 @@ export const de = {
   accessibility: {
     skipToContent: "Zum Inhalt springen",
     cart: "Warenkorb",
-    cartCount: "0 Artikel im Warenkorb",
+    cartCount: "Artikel im Warenkorb",
     account: "Anmelden oder Konto öffnen",
   },
   nav: {
@@ -114,7 +114,7 @@ export const de = {
       description:
         "Kräftige Burger, frische Zutaten und genau die richtige Portion M&M-Feeling.",
       cta: "Jetzt bestellen",
-      note: "Online-Bestellung startet bald",
+      note: "Filiale wählen und Speisekarte ansehen",
       artworkLabel: "Stilisierter Burger mit Salat, Käse und Patty",
     },
     about: {
@@ -127,7 +127,7 @@ export const de = {
     },
     location: {
       eyebrow: "Hier findest du uns",
-      title: "Mitten in Mengede",
+      title: "Unsere Filialen",
       addressLabel: "Adresse",
       phoneLabel: "Telefon",
       hoursLabel: "Öffnungszeiten",
@@ -140,6 +140,70 @@ export const de = {
       quote:
         "Ein Dortmunder Burger-Favorit – von unserer Nachbarschaft empfohlen.",
       source: "Google-Bewertungen",
+    },
+  },
+  ordering: {
+    select: {
+      eyebrow: "Deine Filiale",
+      title: "Wo möchtest du bestellen?",
+      description: "Wähle die Filiale, deren Speisekarte du ansehen möchtest.",
+      choose: "Filiale auswählen",
+      empty: "Aktuell ist keine Filiale verfügbar.",
+    },
+    status: {
+      open: "Geöffnet",
+      closed: "Geschlossen",
+      paused: "Bestellannahme pausiert",
+      nextOpening: "Öffnet wieder",
+      today: "heute",
+      tomorrow: "morgen",
+    },
+    service: {
+      pickup: "Abholung",
+      delivery: "Lieferung",
+    },
+    hours: {
+      title: "Öffnungszeiten",
+      closed: "Geschlossen",
+      timeSuffix: "Uhr",
+      days: [
+        "Sonntag",
+        "Montag",
+        "Dienstag",
+        "Mittwoch",
+        "Donnerstag",
+        "Freitag",
+        "Samstag",
+      ],
+    },
+    menu: {
+      eyebrow: "Speisekarte",
+      changeLocation: "Filiale wechseln",
+      closedBanner: "Diese Filiale ist gerade geschlossen.",
+      pausedBanner: "Diese Filiale nimmt momentan keine Bestellungen an.",
+      empty: "Speisekarte folgt bald",
+      unavailable: "Derzeit nicht verfügbar",
+      allergens: "Allergene",
+      additives: "Zusatzstoffe",
+      openItem: "Details ansehen",
+    },
+    item: {
+      close: "Schließen",
+      quantity: "Anzahl",
+      decrease: "Anzahl verringern",
+      increase: "Anzahl erhöhen",
+      note: "Hinweis zur Bestellung (optional)",
+      notePlaceholder: "Zum Beispiel: ohne Zwiebeln",
+      required: "Erforderlich",
+      optional: "Optional",
+      selectUpTo: "Bis zu {max} auswählen",
+      selectExact: "{count} auswählen",
+      selectRange: "{min} bis {max} auswählen",
+      selectionError: "Bitte prüfe deine Auswahl.",
+      calculating: "Preis wird berechnet …",
+      addToCart: "In den Warenkorb",
+      addedToCart: "Zum Warenkorb hinzugefügt.",
+      unavailable: "Dieser Artikel ist derzeit nicht verfügbar.",
     },
   },
   footer: {

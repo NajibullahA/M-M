@@ -1,22 +1,51 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
-import {
-  ArrowIcon,
-  ClockIcon,
-  PhoneIcon,
-  PinIcon,
-  StarIcon,
-} from "@/components/icons";
+import { ArrowIcon, StarIcon } from "@/components/icons";
 import { HeroBurger } from "@/components/hero-burger";
+import {
+  LocationCard,
+  LocationCardsSkeleton,
+} from "@/components/location-card";
 import { Badge } from "@/components/ui/badge";
 import { buttonClassName } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { siteConfig } from "@/config/site";
+import { getActiveLocations } from "@/lib/data/locations";
 import { de } from "@/messages/de";
 
-const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  siteConfig.address.formatted,
-)}`;
+async function OrderCta() {
+  const locations = await getActiveLocations();
+  const href =
+    locations.length === 1
+      ? `/bestellen/auswaehlen/${locations[0].slug}`
+      : "/bestellen";
+
+  return (
+    <Link href={href} className={buttonClassName({ size: "lg" })}>
+      {de.home.hero.cta}
+      <ArrowIcon className="size-5" />
+    </Link>
+  );
+}
+
+async function HomeLocations() {
+  const locations = await getActiveLocations();
+  if (locations.length === 0) {
+    return (
+      <p className="text-charcoal/60 rounded-2xl bg-white p-8 text-center font-bold">
+        {de.ordering.select.empty}
+      </p>
+    );
+  }
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      {locations.map((location) => (
+        <LocationCard key={location.id} location={location} showHours />
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -33,13 +62,19 @@ export default function Home() {
               {de.home.hero.description}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <Link
-                href="#standort"
-                className={buttonClassName({ size: "lg" })}
+              <Suspense
+                fallback={
+                  <Link
+                    href="/bestellen"
+                    className={buttonClassName({ size: "lg" })}
+                  >
+                    {de.home.hero.cta}
+                    <ArrowIcon className="size-5" />
+                  </Link>
+                }
               >
-                {de.home.hero.cta}
-                <ArrowIcon className="size-5" />
-              </Link>
+                <OrderCta />
+              </Suspense>
               <span className="text-charcoal/55 text-sm font-bold">
                 {de.home.hero.note}
               </span>
@@ -96,68 +131,9 @@ export default function Home() {
             </h2>
           </div>
 
-          <Card className="grid gap-0 overflow-hidden p-0 md:grid-cols-2">
-            <div
-              role="img"
-              aria-label={de.home.location.mapLabel}
-              className="bg-orange/15 relative min-h-72 overflow-hidden"
-            >
-              <div className="absolute inset-0 [background-image:linear-gradient(35deg,transparent_45%,var(--color-charcoal)_46%,var(--color-charcoal)_48%,transparent_49%),linear-gradient(-40deg,transparent_44%,var(--color-charcoal)_45%,var(--color-charcoal)_47%,transparent_48%)] [background-size:95px_80px] opacity-30" />
-              <div className="absolute inset-0 grid place-items-center">
-                <span className="bg-ember grid size-20 place-items-center rounded-full text-white shadow-[0_12px_30px_rgba(169,47,23,0.35)]">
-                  <PinIcon className="size-9" />
-                </span>
-              </div>
-              <span className="bg-cream text-charcoal absolute right-5 bottom-5 rounded-full px-4 py-2 text-xs font-black shadow-lg">
-                {siteConfig.address.district}
-              </span>
-            </div>
-
-            <div className="grid content-center gap-6 p-6 sm:p-9 lg:p-12">
-              <div className="flex gap-4">
-                <PinIcon className="text-ember mt-0.5 size-6 shrink-0" />
-                <div>
-                  <h3 className="font-bold">{de.home.location.addressLabel}</h3>
-                  <address className="text-charcoal/65 mt-1 not-italic">
-                    {siteConfig.address.formatted}
-                  </address>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <PhoneIcon className="text-ember mt-0.5 size-6 shrink-0" />
-                <div>
-                  <h3 className="font-bold">{de.home.location.phoneLabel}</h3>
-                  <a
-                    href={siteConfig.phone.href}
-                    className="text-charcoal/65 decoration-charcoal/25 hover:text-ember focus-visible:outline-ember mt-1 inline-block rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
-                  >
-                    {siteConfig.phone.display}
-                  </a>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <ClockIcon className="text-ember mt-0.5 size-6 shrink-0" />
-                <div>
-                  <h3 className="font-bold">{de.home.location.hoursLabel}</h3>
-                  <p className="text-charcoal/65 mt-1">
-                    {de.home.location.hoursPending}
-                  </p>
-                </div>
-              </div>
-              <a
-                href={mapUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={buttonClassName({
-                  variant: "secondary",
-                  className: "mt-2 w-fit",
-                })}
-              >
-                {de.home.location.route}
-                <ArrowIcon className="size-5" />
-              </a>
-            </div>
-          </Card>
+          <Suspense fallback={<LocationCardsSkeleton />}>
+            <HomeLocations />
+          </Suspense>
         </div>
       </section>
 

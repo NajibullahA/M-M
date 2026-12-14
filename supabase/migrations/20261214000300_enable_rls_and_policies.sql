@@ -131,8 +131,7 @@ create policy menu_items_public_read
   on public.menu_items for select
   to anon, authenticated
   using (
-    is_available
-    and exists (
+    exists (
       select 1
       from public.categories
       join public.locations on locations.id = categories.location_id
@@ -161,7 +160,6 @@ create policy option_groups_public_read
         and categories.location_id = menu_items.location_id
       join public.locations on locations.id = menu_items.location_id
       where menu_items.id = option_groups.menu_item_id
-        and menu_items.is_available
         and categories.is_active
         and locations.is_active
         and locations.archived_at is null
@@ -190,8 +188,7 @@ create policy options_public_read
   on public.options for select
   to anon, authenticated
   using (
-    is_available
-    and exists (
+    exists (
       select 1
       from public.option_groups
       join public.menu_items on menu_items.id = option_groups.menu_item_id
@@ -199,7 +196,6 @@ create policy options_public_read
         and categories.location_id = menu_items.location_id
       join public.locations on locations.id = menu_items.location_id
       where option_groups.id = options.group_id
-        and menu_items.is_available
         and categories.is_active
         and locations.is_active
         and locations.archived_at is null

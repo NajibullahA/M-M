@@ -28,7 +28,7 @@ values
     'DE',
     '0231 62872087',
     true,
-    false,
+    true,
     true,
     false,
     0,
@@ -44,7 +44,7 @@ values
     'Dortmund',
     'DE',
     null,
-    false,
+    true,
     false,
     true,
     false,
@@ -67,6 +67,31 @@ on conflict (id) do update set
   min_order_cents = excluded.min_order_cents,
   delivery_fee_cents = excluded.delivery_fee_cents,
   estimated_prep_minutes = excluded.estimated_prep_minutes;
+
+-- DUMMY opening ranges used only to exercise the browsing UI and overnight logic.
+insert into public.location_opening_hours (
+  id,
+  location_id,
+  weekday,
+  open_time,
+  close_time
+)
+values
+  ('11111111-1111-4111-8111-111111110001', '11111111-1111-4111-8111-111111111111', 1, '11:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110002', '11111111-1111-4111-8111-111111111111', 2, '11:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110003', '11111111-1111-4111-8111-111111111111', 3, '11:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110004', '11111111-1111-4111-8111-111111111111', 4, '11:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110005', '11111111-1111-4111-8111-111111111111', 5, '11:00', '01:00'),
+  ('11111111-1111-4111-8111-111111110006', '11111111-1111-4111-8111-111111111111', 6, '12:00', '01:00'),
+  ('11111111-1111-4111-8111-111111110007', '11111111-1111-4111-8111-111111111111', 0, '12:00', '21:00'),
+  ('22222222-2222-4222-8222-222222220001', '22222222-2222-4222-8222-222222222222', 1, '10:00', '14:00'),
+  ('22222222-2222-4222-8222-222222220002', '22222222-2222-4222-8222-222222222222', 1, '17:00', '21:00'),
+  ('22222222-2222-4222-8222-222222220003', '22222222-2222-4222-8222-222222222222', 3, '10:00', '14:00')
+on conflict (id) do update set
+  location_id = excluded.location_id,
+  weekday = excluded.weekday,
+  open_time = excluded.open_time,
+  close_time = excluded.close_time;
 
 insert into public.categories (id, location_id, name, sort_order, is_active)
 values
@@ -138,7 +163,7 @@ values
     0,
     '{}',
     '{}',
-    true,
+    false,
     10
   ),
   (
