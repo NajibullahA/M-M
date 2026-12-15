@@ -5,6 +5,7 @@ insert into public.locations (
   slug,
   name,
   address_line1,
+  address_line2,
   postal_code,
   city,
   country_code,
@@ -15,14 +16,16 @@ insert into public.locations (
   delivery_enabled,
   min_order_cents,
   delivery_fee_cents,
-  estimated_prep_minutes
+  estimated_prep_minutes,
+  archived_at
 )
 values
   (
     '11111111-1111-4111-8111-111111111111',
-    'mengede',
-    'M&M Burger Mengede',
+    'mm-burger-mengede',
+    'M&M Burger',
     'Am Amtshaus 13',
+    'Mengede',
     '44359',
     'Dortmund',
     'DE',
@@ -33,29 +36,33 @@ values
     false,
     0,
     0,
-    20
+    20,
+    null
   ),
   (
     '22222222-2222-4222-8222-222222222222',
     'beispiel-filiale-2',
     'Beispiel Filiale 2',
     'Beispielstraße 2',
+    null,
     '44135',
     'Dortmund',
     'DE',
     null,
-    true,
+    false,
     false,
     true,
     false,
     0,
     0,
-    20
+    20,
+    now()
   )
 on conflict (id) do update set
   slug = excluded.slug,
   name = excluded.name,
   address_line1 = excluded.address_line1,
+  address_line2 = excluded.address_line2,
   postal_code = excluded.postal_code,
   city = excluded.city,
   country_code = excluded.country_code,
@@ -66,9 +73,16 @@ on conflict (id) do update set
   delivery_enabled = excluded.delivery_enabled,
   min_order_cents = excluded.min_order_cents,
   delivery_fee_cents = excluded.delivery_fee_cents,
-  estimated_prep_minutes = excluded.estimated_prep_minutes;
+  estimated_prep_minutes = excluded.estimated_prep_minutes,
+  archived_at = excluded.archived_at;
 
--- DUMMY opening ranges used only to exercise the browsing UI and overnight logic.
+delete from public.location_opening_hours
+where location_id in (
+  '11111111-1111-4111-8111-111111111111',
+  '22222222-2222-4222-8222-222222222222'
+);
+
+-- TODO: Placeholder hours. Confirm them with the owner and later maintain them in the admin panel.
 insert into public.location_opening_hours (
   id,
   location_id,
@@ -77,16 +91,13 @@ insert into public.location_opening_hours (
   close_time
 )
 values
-  ('11111111-1111-4111-8111-111111110001', '11111111-1111-4111-8111-111111111111', 1, '11:00', '22:00'),
-  ('11111111-1111-4111-8111-111111110002', '11111111-1111-4111-8111-111111111111', 2, '11:00', '22:00'),
-  ('11111111-1111-4111-8111-111111110003', '11111111-1111-4111-8111-111111111111', 3, '11:00', '22:00'),
-  ('11111111-1111-4111-8111-111111110004', '11111111-1111-4111-8111-111111111111', 4, '11:00', '22:00'),
-  ('11111111-1111-4111-8111-111111110005', '11111111-1111-4111-8111-111111111111', 5, '11:00', '01:00'),
-  ('11111111-1111-4111-8111-111111110006', '11111111-1111-4111-8111-111111111111', 6, '12:00', '01:00'),
-  ('11111111-1111-4111-8111-111111110007', '11111111-1111-4111-8111-111111111111', 0, '12:00', '21:00'),
-  ('22222222-2222-4222-8222-222222220001', '22222222-2222-4222-8222-222222222222', 1, '10:00', '14:00'),
-  ('22222222-2222-4222-8222-222222220002', '22222222-2222-4222-8222-222222222222', 1, '17:00', '21:00'),
-  ('22222222-2222-4222-8222-222222220003', '22222222-2222-4222-8222-222222222222', 3, '10:00', '14:00')
+  ('11111111-1111-4111-8111-111111110001', '11111111-1111-4111-8111-111111111111', 0, '16:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110002', '11111111-1111-4111-8111-111111111111', 1, '16:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110003', '11111111-1111-4111-8111-111111111111', 2, '16:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110004', '11111111-1111-4111-8111-111111111111', 3, '16:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110005', '11111111-1111-4111-8111-111111111111', 4, '16:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110006', '11111111-1111-4111-8111-111111111111', 5, '16:00', '22:00'),
+  ('11111111-1111-4111-8111-111111110007', '11111111-1111-4111-8111-111111111111', 6, '16:00', '22:00')
 on conflict (id) do update set
   location_id = excluded.location_id,
   weekday = excluded.weekday,
@@ -114,14 +125,14 @@ values
     '22222222-2222-4222-8222-222222222222',
     '[DUMMY] Veggie',
     10,
-    true
+    false
   ),
   (
     '22222222-2222-4222-8222-222222222202',
     '22222222-2222-4222-8222-222222222222',
     '[DUMMY] Salate',
     20,
-    true
+    false
   )
 on conflict (id) do update set
   location_id = excluded.location_id,
@@ -175,7 +186,7 @@ values
     0,
     '{}',
     '{}',
-    true,
+    false,
     10
   ),
   (
@@ -187,7 +198,7 @@ values
     0,
     '{}',
     '{}',
-    true,
+    false,
     10
   )
 on conflict (id) do update set
@@ -237,7 +248,7 @@ values
     '22222222-2222-4222-8222-222222222401',
     '[DUMMY] Beispiel Standardgröße',
     0,
-    true
+    false
   )
 on conflict (id) do update set
   group_id = excluded.group_id,
