@@ -109,11 +109,13 @@ export function MenuBrowser({
     depositCents: number;
     totalCents: number;
   } | null>(null);
+  const [priceErrorKey, setPriceErrorKey] = useState<string | null>(null);
   const priceRequest = useRef(0);
   const priceKey = activeItem
     ? `${activeItem.id}:${quantity}:${JSON.stringify(selections)}`
     : "";
   const currentPrice = livePrice?.key === priceKey ? livePrice : null;
+  const priceFailed = priceErrorKey === priceKey;
 
   useEffect(() => {
     if (!activeItem || !activeItem.isAvailable) {
@@ -128,19 +130,26 @@ export function MenuBrowser({
       quantity,
       selections,
       strict: false,
-    }).then((result) => {
-      if (requestId !== priceRequest.current) return;
-      setLivePrice(
-        result.ok
-          ? {
-              key: requestKey,
-              subtotalCents: result.subtotalCents,
-              depositCents: result.depositCents,
-              totalCents: result.totalCents,
-            }
-          : null,
-      );
-    });
+    })
+      .then((result) => {
+        if (requestId !== priceRequest.current) return;
+        setLivePrice(
+          result.ok
+            ? {
+                key: requestKey,
+                subtotalCents: result.subtotalCents,
+                depositCents: result.depositCents,
+                totalCents: result.totalCents,
+              }
+            : null,
+        );
+        setPriceErrorKey(result.ok ? null : requestKey);
+      })
+      .catch(() => {
+        if (requestId !== priceRequest.current) return;
+        setLivePrice(null);
+        setPriceErrorKey(requestKey);
+      });
   }, [activeItem, locationId, priceKey, quantity, selections]);
 
   function openItem(item: PublicMenuItem) {
@@ -151,6 +160,7 @@ export function MenuBrowser({
     setInvalidGroups([]);
     setMessage(null);
     setLivePrice(null);
+    setPriceErrorKey(null);
   }
 
   function toggleOption(group: MenuOptionGroup, optionId: string) {
@@ -195,13 +205,19 @@ export function MenuBrowser({
       return;
     }
 
-    const price = await calculateMenuItemPrice({
-      locationId,
-      itemId: activeItem.id,
-      quantity,
-      selections,
-      strict: true,
-    });
+    let price: Awaited<ReturnType<typeof calculateMenuItemPrice>>;
+    try {
+      price = await calculateMenuItemPrice({
+        locationId,
+        itemId: activeItem.id,
+        quantity,
+        selections,
+        strict: true,
+      });
+    } catch {
+      setMessage(de.ordering.item.priceError);
+      return;
+    }
     if (!price.ok) {
       setMessage(
         price.reason === "unavailable"
@@ -447,6 +463,11 @@ export function MenuBrowser({
                 {message}
               </p>
             )}
+            {priceFailed && !message && (
+              <p role="alert" className="text-ember-dark text-sm font-bold">
+                {de.ordering.item.priceError}
+              </p>
+            )}
             {!activeItem.isAvailable && (
               <p className="text-ember-dark text-sm font-bold">
                 {de.ordering.item.unavailable}
@@ -479,9 +500,11 @@ export function MenuBrowser({
               className="w-full"
             >
               {de.ordering.item.addToCart} ·{" "}
-              {currentPrice === null
-                ? de.ordering.item.calculating
-                : formatEuro(currentPrice.totalCents)}
+              {priceFailed
+                ? de.ordering.item.priceError
+                : currentPrice === null
+                  ? de.ordering.item.calculating
+                  : formatEuro(currentPrice.totalCents)}
             </Button>
           </div>
         </Dialog>

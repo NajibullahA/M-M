@@ -207,6 +207,7 @@ export const de = {
       selectRange: "{min} bis {max} auswählen",
       selectionError: "Bitte prüfe deine Auswahl.",
       calculating: "Preis wird berechnet …",
+      priceError: "Preis konnte nicht geladen werden. Bitte erneut versuchen.",
       subtotal: "Zwischensumme",
       deposit: "Pfand",
       addToCart: "In den Warenkorb",
