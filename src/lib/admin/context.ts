@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { getCurrentUser, type CurrentUser } from "@/lib/auth/get-current-user";
 import {
+  canAccessBranch,
   canAccessAdmin,
   canManageOwnersOnly,
   validateBranchSelection,
@@ -32,6 +33,27 @@ export async function requireOwner(): Promise<CurrentUser> {
   const currentUser = await requireAdmin();
   if (!canManageOwnersOnly(currentUser.role)) redirect("/admin");
   return currentUser;
+}
+
+export async function requireLocationAccess(locationId: string) {
+  const currentUser = await requireAdmin();
+  if (
+    !canAccessBranch(
+      currentUser.role,
+      currentUser.accessibleLocationIds,
+      locationId,
+    )
+  ) {
+    return null;
+  }
+  const admin = createAdminClient();
+  const { data: location } = await admin
+    .from("locations")
+    .select("id,name,slug,archived_at")
+    .eq("id", locationId)
+    .maybeSingle();
+  if (!location || location.archived_at) return null;
+  return { currentUser, location };
 }
 
 export async function getAccessibleAdminLocations(currentUser: CurrentUser) {
