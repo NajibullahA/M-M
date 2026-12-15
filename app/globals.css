@@ -33,6 +33,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* The nested admin shell replaces the public chrome without duplicating root layouts. */
+body:has(.admin-shell) > header,
+body:has(.admin-shell) > footer {
+  display: none;
+}
+
 ::selection {
   background: var(--color-sun);
   color: var(--color-charcoal);
