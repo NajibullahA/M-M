@@ -9,10 +9,16 @@ const priceRequestSchema = z.object({
   itemId: z.string().uuid(),
   quantity: z.number().int().min(1).max(20),
   selections: z.record(z.string().uuid(), z.array(z.string().uuid())),
+  strict: z.boolean().default(true),
 });
 
 type PriceResult =
-  | { ok: true; totalCents: number }
+  | {
+      ok: true;
+      subtotalCents: number;
+      depositCents: number;
+      totalCents: number;
+    }
   | { ok: false; reason: "invalid" | "unavailable" };
 
 export async function calculateMenuItemPrice(
@@ -21,19 +27,26 @@ export async function calculateMenuItemPrice(
   const parsed = priceRequestSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "invalid" };
 
-  const { itemId, locationId, quantity, selections } = parsed.data;
+  const { itemId, locationId, quantity, selections, strict } = parsed.data;
   const supabase = await createClient();
   const { data: item, error } = await supabase
     .from("menu_items")
     .select(
       `
         price_cents,
+        deposit_cents,
         is_available,
         option_groups (
           id,
           min_select,
           max_select,
-          options (id, price_delta_cents, is_available)
+          required_if_option_id,
+          options:options!options_group_id_fkey (
+            id,
+            price_delta_cents,
+            deposit_cents,
+            is_available
+          )
         )
       `,
     )
@@ -49,13 +62,24 @@ export async function calculateMenuItemPrice(
     return { ok: false, reason: "invalid" };
   }
 
+  const allSelectedIds = new Set(Object.values(selections).flat());
   let unitPriceCents = item.price_cents;
+  let unitDepositCents = item.deposit_cents;
   for (const group of item.option_groups) {
     const selectedIds = selections[group.id] ?? [];
     const uniqueIds = new Set(selectedIds);
+    const isActive =
+      group.required_if_option_id === null ||
+      allSelectedIds.has(group.required_if_option_id);
+
+    if (!isActive) {
+      if (uniqueIds.size > 0) return { ok: false, reason: "invalid" };
+      continue;
+    }
+
     if (
       uniqueIds.size !== selectedIds.length ||
-      uniqueIds.size < group.min_select ||
+      (strict && uniqueIds.size < group.min_select) ||
       uniqueIds.size > group.max_select
     ) {
       return { ok: false, reason: "invalid" };
@@ -68,8 +92,16 @@ export async function calculateMenuItemPrice(
         return { ok: false, reason: "unavailable" };
       }
       unitPriceCents += option.price_delta_cents;
+      unitDepositCents += option.deposit_cents;
     }
   }
 
-  return { ok: true, totalCents: unitPriceCents * quantity };
+  const subtotalCents = unitPriceCents * quantity;
+  const depositCents = unitDepositCents * quantity;
+  return {
+    ok: true,
+    subtotalCents,
+    depositCents,
+    totalCents: subtotalCents + depositCents,
+  };
 }

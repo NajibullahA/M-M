@@ -1,0 +1,745 @@
+{
+  "currency": "EUR",
+  "restaurant": {
+    "source_photo": "IMG_1765.webp",
+    "name": "M&M",
+    "subtitle": "BURGERS – FRIES",
+    "established_year": 2024,
+    "address": {
+      "street": "Am Amtshaus",
+      "house_number": "13",
+      "postal_code": "44359",
+      "city": "Dortmund"
+    },
+    "phone_printed": "0231 – 628 720 87",
+    "phone": "023162872087",
+    "delivery_advertised": true,
+    "halal_advertised": true,
+    "opening_hours": {
+      "monday": {
+        "open": "16:00",
+        "close": "22:00"
+      },
+      "tuesday": null,
+      "wednesday": {
+        "open": "16:00",
+        "close": "22:00"
+      },
+      "thursday": {
+        "open": "16:00",
+        "close": "22:00"
+      },
+      "friday": {
+        "open": "16:00",
+        "close": "22:00"
+      },
+      "saturday": {
+        "open": "13:00",
+        "close": "22:00"
+      },
+      "sunday": {
+        "open": "13:00",
+        "close": "22:00"
+      }
+    }
+  },
+  "categories": [
+    "Tasty Burger",
+    "SMASH BURGER",
+    "KIDS MENÜ",
+    "FINGER FOOD",
+    "GETRÄNKE",
+    "DIPS",
+    "EXTRAS"
+  ],
+  "burger_menu_configuration": {
+    "source_photo": "IMG_1766.webp",
+    "applies_to_printed_numbers": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17"
+    ],
+    "source_text": "Burger nach Wahl, Dip nach Wahl\nGetränk nach Wahl zzgl. 0,25 € Pfand\nPommes, Twister oder\nSüßkartoffeln nach Wahl\n(Süßkartoffeln +1,00 € Aufpreis)",
+    "dip_selection": true,
+    "drink_selection": true,
+    "drink_deposit_cents": 25,
+    "side_options": [
+      {
+        "name": "Pommes",
+        "surcharge_cents": 0
+      },
+      {
+        "name": "Twister",
+        "surcharge_cents": 0
+      },
+      {
+        "name": "Süßkartoffeln",
+        "surcharge_cents": 100
+      }
+    ]
+  },
+  "allergen_legend": {
+    "A": "Eier",
+    "B": "Erdnüsse",
+    "C": "Glutenhaltiges Getreide",
+    "D": "Lupine",
+    "E": "Milch",
+    "F": "Schwefeldioxid",
+    "G": "Sellerie",
+    "H": "Senf",
+    "I": "Sojabohnen"
+  },
+  "products": [
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1766.webp",
+      "number": "01",
+      "name": "Hamburger",
+      "description": "Saftiges Rindfleisch mit Ketchup, Senf, frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "C.E.F.H",
+      "allergen_codes": ["C", "E", "F", "H"],
+      "price_cents": 899,
+      "menu_price_cents": 1399
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1766.webp",
+      "number": "02",
+      "name": "Cheese Burger",
+      "description": "Saftiges Rindfleisch mit hausgemachter Sauce, Cheddar, frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "C.E.F.H",
+      "allergen_codes": ["C", "E", "F", "H"],
+      "price_cents": 999,
+      "menu_price_cents": 1499
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1766.webp",
+      "number": "03",
+      "name": "Chili Cheese Burger",
+      "description": "Saftiges Rindfleisch mit Chili-Cheese-Sauce, Cheddar, Jalapeños sowie frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "A.C.E.F.H",
+      "allergen_codes": ["A", "C", "E", "F", "H"],
+      "price_cents": 1099,
+      "menu_price_cents": 1649,
+      "verification_note": "Product name corrected by user from printed Chili Cheese Burgert."
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1766.webp",
+      "number": "04",
+      "name": "Bacon BBQ",
+      "description": "Saftiges Rindfleisch mit BBQ-Sauce, knusprigem Bacon, Cheddar sowie frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "C.E.F.H",
+      "allergen_codes": ["C", "E", "F", "H"],
+      "price_cents": 1199,
+      "menu_price_cents": 1699
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1766.webp",
+      "number": "05",
+      "name": "Egg Bacon Cheese Burger",
+      "description": "Saftiges Rindfleisch mit hausgemachter Sauce, Spiegelei, Bacon, Cheddar sowie frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "A.C.E.F.H",
+      "allergen_codes": ["A", "C", "E", "F", "H"],
+      "price_cents": 1199,
+      "menu_price_cents": 1699
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1766.webp",
+      "number": "06",
+      "name": "Double Patty Burger",
+      "description": "Saftiges Rindfleisch mit hausgemachter Sauce, Schmorzwiebeln, doppelt Cheddar sowie frischem Salat, Tomaten und Gurken",
+      "allergen_codes_raw": "C.E.F.H",
+      "allergen_codes": ["C", "E", "F", "H"],
+      "price_cents": 1299,
+      "menu_price_cents": 1799,
+      "verification_note": "Menu price confirmed by user."
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1766.webp",
+      "number": "07",
+      "name": "Hawaii Burger",
+      "description": "Saftiges Rindfleisch mit hausgemachter Sauce, knusprigem Bacon, gegrillter Ananas, Cheddar, Schmorzwiebeln sowie frischem Salat, Tomaten und Gurken",
+      "allergen_codes_raw": "C.E.F.H",
+      "allergen_codes": ["C", "E", "F", "H"],
+      "price_cents": 1199,
+      "menu_price_cents": 1699,
+      "verification_note": "Menu price confirmed by user."
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1766.webp",
+      "number": "08",
+      "name": "Italiano Burger",
+      "description": "Saftiges Rindfleisch mit Aioli-Sauce, Parmigiano, Rucola, Mozzarella, gegrilltem Gemüse sowie frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "C.E.F.H.I",
+      "allergen_codes": ["C", "E", "F", "H", "I"],
+      "price_cents": 1199,
+      "menu_price_cents": 1649
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "09",
+      "name": "American Cheese Dream Burger",
+      "description": "Saftiges Rindfleisch mit hausgemachter Sauce, Cheddar, Mozzarella, Röstzwiebeln sowie frischem Salat, Tomaten und Gurken",
+      "allergen_codes_raw": "C.E.F.H",
+      "allergen_codes": ["C", "E", "F", "H"],
+      "price_cents": 1249,
+      "menu_price_cents": 1649
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "10",
+      "name": "Grilled Chicken Burger",
+      "description": "Zartes, gegrilltes Chicken mit hausgemachter Sauce, Rucola, gegrilltem Gemüse sowie frischem Salat, Tomaten und Gurken",
+      "allergen_codes_raw": "C.E.F.H",
+      "allergen_codes": ["C", "E", "F", "H"],
+      "price_cents": 1049,
+      "menu_price_cents": 1549
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "11",
+      "name": "Chicken Parmigiano",
+      "description": "gegrilltes Chicken mit Aioli-Sauce, gegrilltem Gemüse, Rucola, Cheddar, Parmigiano sowie frischem Salat, Tomaten und Gurken",
+      "allergen_codes_raw": "O.C.E.F.H",
+      "allergen_codes": ["C", "E", "F", "H"],
+      "price_cents": 1149,
+      "menu_price_cents": 1649,
+      "unresolved_allergen_code": "O",
+      "verification_note": "Letter O confirmed by user; meaning not defined in printed allergen legend. Normalized allergen_codes contains only defined codes."
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "12",
+      "name": "Crispy Chicken Burger",
+      "description": "Knuspriges, hausgemachtes Crispy Chicken mit Red-Pepper-Sauce, Mozzarella sowie frischem Salat, Tomaten und Gurken",
+      "allergen_codes_raw": "C.E.F",
+      "allergen_codes": ["C", "E", "F"],
+      "price_cents": 1149,
+      "menu_price_cents": 1649
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "13",
+      "name": "Supreme Crispy Chicken",
+      "description": "Knuspriges, hausgemachtes Crispy Chicken mit Mayonnaise, Bacon, Mozzarella, Cheddar sowie frischem Salat, Tomaten und Gurken",
+      "allergen_codes_raw": "A.C.E.F.H",
+      "allergen_codes": ["A", "C", "E", "F", "H"],
+      "price_cents": 1249,
+      "menu_price_cents": 1749
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "14",
+      "name": "Plant Based Patty Burger",
+      "description": "Saftiges Veggie Patty mit Ketchup, Senf, gegrilltem Gemüse, Rucola sowie frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "C.D.E.I.H",
+      "allergen_codes": ["C", "D", "E", "I", "H"],
+      "price_cents": 949,
+      "menu_price_cents": 1449
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "15",
+      "name": "Green Burger",
+      "description": "Saftiges Veggie Patty mit Pesto, gegrilltem Gemüse, Rucola sowie frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "B.C.D.F",
+      "allergen_codes": ["B", "C", "D", "F"],
+      "price_cents": 949,
+      "menu_price_cents": 1449
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "16",
+      "name": "Pulled Beef Burger",
+      "description": "Hausgemachtes Pulled Beef mit BBQ-Sauce, Coleslaw, Cheddar, Bacon sowie frischem Salat, Tomaten, Gurken und Zwiebeln",
+      "allergen_codes_raw": "B.C.D.F",
+      "allergen_codes": ["B", "C", "D", "F"],
+      "price_cents": 1049,
+      "menu_price_cents": 1549
+    },
+    {
+      "category": "Tasty Burger",
+      "source_photo": "IMG_1767.webp",
+      "number": "17",
+      "name": "Chicken Finger Burger",
+      "description": "Knusprig/paniert Chicken Finger cillic -Cheese-Sause und Mayonnaise, Scharf Samurai Samurai ,Salat,Tomate,Gurke,Zwiebel",
+      "allergen_codes_raw": "B.C.D.F",
+      "allergen_codes": ["B", "C", "D", "F"],
+      "price_cents": 1049,
+      "menu_price_cents": 1549
+    },
+    {
+      "category": "SMASH BURGER",
+      "source_photo": "IMG_1767.webp",
+      "number": "18",
+      "name": "Smash Burger Single",
+      "description": "M&M Spezialsauce, mit 160gr patty, Gurken Zwiebeln, Irish Cheddar, Röstzwiebeln",
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 1199,
+      "menu_price_cents": null,
+      "patty_count": 1,
+      "patty_weight_g": 160
+    },
+    {
+      "category": "SMASH BURGER",
+      "source_photo": "IMG_1767.webp",
+      "number": "19",
+      "name": "Smash Burger Double",
+      "description": "M&M Spezialsauce ,2x100gr pattys Gurken ,schmorzwiebeln, Irish Cheddar, Mozzarella Käse,Röstzwiebeln",
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 1449,
+      "menu_price_cents": null,
+      "patty_count": 2,
+      "patty_weight_g": 100
+    },
+    {
+      "category": "KIDS MENÜ",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Kids Burger",
+      "description": "Rindfleisch, Ketchup, Mayonnaise, kleine Pommes, Capri Sonne",
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 850,
+      "menu_price_cents": null
+    },
+    {
+      "category": "KIDS MENÜ",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Kids Chicken Nuggets",
+      "description": "Chicken Nuggets, kleine Pommes, Dip, Capri Sonne",
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 850,
+      "menu_price_cents": null
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Chicken Finger",
+      "description": "(5 Stück) Knusprige Chicken Finger, saftig, aromatisch und besonders lecker",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 799,
+      "menu_price_cents": null,
+      "quantity_pieces": 5
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Onion Rings",
+      "description": "(8 Stück) Knusprige Zwiebelringe - goldbraun, aromatisch und ideal als Snack oder Beilage",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 500,
+      "menu_price_cents": null,
+      "quantity_pieces": 8
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Chicken Wings",
+      "description": "(5 Stück) Saftige Chicken Wings - würzig, aromatisch und knusprig",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 699,
+      "menu_price_cents": null,
+      "quantity_pieces": 5
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Mozzarella Sticks",
+      "description": "(6 Stück) Saftige, goldene Mozzarella-Käse-Sticks",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 600,
+      "menu_price_cents": null,
+      "quantity_pieces": 6
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Chicken Nuggets",
+      "description": "(6 Stück) Knusprige Chicken Nuggets - saftig, aromatisch und ideal als Snack",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 500,
+      "menu_price_cents": null,
+      "quantity_pieces": 6
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Chili Cheese Nuggets",
+      "description": "(8 Stück) Würzige Nuggets gefüllt mit geschmolzenem Käse-knusprig, pikant und aromatisch",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 549,
+      "menu_price_cents": null,
+      "quantity_pieces": 8
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Mix Box",
+      "description": "3 Mozzarella Sticks, 3 Chicken Nuggets, 3 chili Cheese Nugget",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 899,
+      "menu_price_cents": null,
+      "quantity_pieces": 9
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Crunchy Pommes frites",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 400,
+      "menu_price_cents": null,
+      "quantity_pieces": null
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Twister",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 400,
+      "menu_price_cents": null,
+      "quantity_pieces": null
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Mix Box Chicken",
+      "description": "3 Chicken Finger, 3 Chicken Nuggets, 3 Chicken wings",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 999,
+      "menu_price_cents": null,
+      "quantity_pieces": 9,
+      "allergen_source_note": "A,C printed twice, after Chicken Finger and after Chicken wings."
+    },
+    {
+      "category": "FINGER FOOD",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Hausgemacht Nuggets",
+      "description": "(12 Stück)",
+      "allergen_codes_raw": "A,C",
+      "allergen_codes": ["A", "C"],
+      "price_cents": 699,
+      "menu_price_cents": null,
+      "quantity_pieces": 12
+    },
+    {
+      "category": "GETRÄNKE",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Coca-Cola",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 250,
+      "menu_price_cents": null,
+      "volume_ml": 330,
+      "deposit_cents": 25
+    },
+    {
+      "category": "GETRÄNKE",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Coca-Cola Zero",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 250,
+      "menu_price_cents": null,
+      "volume_ml": 330,
+      "deposit_cents": 25
+    },
+    {
+      "category": "GETRÄNKE",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Fanta",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 250,
+      "menu_price_cents": null,
+      "volume_ml": 330,
+      "deposit_cents": 25
+    },
+    {
+      "category": "GETRÄNKE",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Mezzo Mix",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 250,
+      "menu_price_cents": null,
+      "volume_ml": 330,
+      "deposit_cents": 25
+    },
+    {
+      "category": "GETRÄNKE",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Fanta Exotic",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 250,
+      "menu_price_cents": null,
+      "volume_ml": 330,
+      "deposit_cents": 25
+    },
+    {
+      "category": "GETRÄNKE",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Fanta Mango",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 250,
+      "menu_price_cents": null,
+      "volume_ml": 330,
+      "deposit_cents": 25
+    },
+    {
+      "category": "GETRÄNKE",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Mineral Wasser",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 250,
+      "menu_price_cents": null,
+      "volume_ml": 330,
+      "deposit_cents": 25
+    },
+    {
+      "category": "DIPS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Hausgemacht",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "DIPS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Chili Cheese",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "DIPS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Heinz-Ketchup",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "DIPS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Heinz- Mayonnaise",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "DIPS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Aioli",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "DIPS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "BBQ",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "DIPS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Jupie-Dip",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "DIPS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Sweet-chili-Dip",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "EXTRAS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Patty",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 450,
+      "menu_price_cents": null
+    },
+    {
+      "category": "EXTRAS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Spiegelei",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "EXTRAS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Bacon",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "EXTRAS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Käse",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "EXTRAS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Jalapeños",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "EXTRAS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Schmorzwiebeln",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    },
+    {
+      "category": "EXTRAS",
+      "source_photo": "IMG_1768.webp",
+      "number": null,
+      "name": "Nachos",
+      "description": null,
+      "allergen_codes_raw": null,
+      "allergen_codes": null,
+      "price_cents": 100,
+      "menu_price_cents": null
+    }
+  ],
+  "migration_notes": [
+    "All prices in integer EUR cents. null = not printed or unknown, not zero or allergen-free.",
+    "Original spelling retained except product 03 name corrected by user; line wraps consolidated. Unnumbered items have null number.",
+    "Drink rows split into seven items. Mix Box quantities calculated from contents.",
+    "Allergens are transcribed, not clinically or legally verified. Product 11 letter O confirmed by user, but its meaning is undefined in the printed legend; stored separately from defined allergen codes. Do not publish incomplete allergen information without restaurant confirmation.",
+    "Süßkartoffeln has menu surcharge only; no standalone price printed. Capri Sonne appears in kids meals only, no standalone price or deposit printed.",
+    "No explicit menu prices for Smash Burger products. No database schema supplied; this is source data, not an executable migration."
+  ]
+}

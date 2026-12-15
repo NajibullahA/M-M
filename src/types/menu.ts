@@ -14,9 +14,11 @@ export type PublicLocation = {
   postalCode: string;
   city: string;
   phone: string | null;
+  halal: boolean;
   acceptsOrders: boolean;
   pickupEnabled: boolean;
   deliveryEnabled: boolean;
+  deliveryFeeCents: number;
   openingHours: OpeningRange[];
 };
 
@@ -24,7 +26,9 @@ export type MenuOption = {
   id: string;
   name: string;
   priceDeltaCents: number;
+  depositCents: number;
   isAvailable: boolean;
+  isDefault: boolean;
 };
 
 export type MenuOptionGroup = {
@@ -32,16 +36,19 @@ export type MenuOptionGroup = {
   name: string;
   minSelect: number;
   maxSelect: number;
+  requiredIfOptionId: string | null;
   options: MenuOption[];
 };
 
 export type PublicMenuItem = {
   id: string;
+  itemNumber: string | null;
   name: string;
   description: string | null;
   priceCents: number;
+  depositCents: number;
   imageUrl: string | null;
-  allergens: string[];
+  allergens: string[] | null;
   additives: string[];
   isAvailable: boolean;
   optionGroups: MenuOptionGroup[];

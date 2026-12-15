@@ -2,6 +2,8 @@ export const de = {
   metadata: {
     title: "M&M Burger",
     description:
+      "Halal Burger in Dortmund-Mengede online bestellen. Entdecke M&M Burger am Amtshaus.",
+    descriptionNonHalal:
       "Frische Burger in Dortmund-Mengede online bestellen. Entdecke M&M Burger am Amtshaus.",
   },
   accessibility: {
@@ -161,6 +163,9 @@ export const de = {
     service: {
       pickup: "Abholung",
       delivery: "Lieferung",
+      halal: "Halal",
+      deliveryQuestion: "Fragen zur Lieferung? Rufen Sie uns an.",
+      deliveryFee: "Liefergebühr: {fee}",
     },
     hours: {
       title: "Öffnungszeiten",
@@ -184,6 +189,7 @@ export const de = {
       empty: "Speisekarte folgt bald",
       unavailable: "Derzeit nicht verfügbar",
       allergens: "Allergene",
+      allergenLegend: "Allergenlegende",
       additives: "Zusatzstoffe",
       openItem: "Details ansehen",
     },
@@ -201,6 +207,8 @@ export const de = {
       selectRange: "{min} bis {max} auswählen",
       selectionError: "Bitte prüfe deine Auswahl.",
       calculating: "Preis wird berechnet …",
+      subtotal: "Zwischensumme",
+      deposit: "Pfand",
       addToCart: "In den Warenkorb",
       addedToCart: "Zum Warenkorb hinzugefügt.",
       unavailable: "Dieser Artikel ist derzeit nicht verfügbar.",

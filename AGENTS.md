@@ -36,6 +36,17 @@
 - Keep code small, typed, and commented where logic is non-obvious.
 - Keep each commit focused on one feature.
 
+## Menu and ordering rules
+
+- Treat deposits as a separate order line. Store them in `deposit_cents`; deposits are never part of item prices or option price deltas.
+- Model conditional option groups with `option_groups.required_if_option_id`.
+- When allergens are `NULL`, render no allergen label, placeholder, or allergen-free claim.
+- Use `locations.halal` as the sole source for public Halal badges and structured data.
+- Use the flat delivery fee from `locations.delivery_fee_cents`. Delivery is unrestricted when a location has no `delivery_zones` rows; only apply zone rules when rows exist.
+- Render items without images as clean typographic cards without reserved image space or broken-image placeholders.
+- Extras and dips are standalone menu items as well as add-on options where configured.
+- Show `item_number` before item names in the storefront and on kitchen tickets.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

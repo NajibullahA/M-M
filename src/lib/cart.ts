@@ -9,6 +9,7 @@ const storedCartItemSchema = z.object({
   optionIds: z.array(z.string().uuid()),
   note: z.string().max(500),
   priceEstimateCents: z.number().int().nonnegative(),
+  depositEstimateCents: z.number().int().nonnegative(),
 });
 
 const cartSchema = z.array(storedCartItemSchema);

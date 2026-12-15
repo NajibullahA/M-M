@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { Logo } from "@/components/logo";
+import { Badge } from "@/components/ui/badge";
 import { siteConfig } from "@/config/site";
+import { getActiveLocations } from "@/lib/data/locations";
 import { de } from "@/messages/de";
 
 const legalLinks = [
@@ -11,12 +14,25 @@ const legalLinks = [
   { href: "/allergene", label: de.links.allergene },
 ];
 
+async function FooterHalalBadge() {
+  const locations = await getActiveLocations();
+  if (!locations.some((location) => location.halal)) return null;
+  return (
+    <Badge className="bg-leaf mt-5 text-white">
+      {de.ordering.service.halal}
+    </Badge>
+  );
+}
+
 export function Footer() {
   return (
     <footer className="bg-charcoal text-cream">
       <div className="site-container grid gap-10 py-12 md:grid-cols-3 md:py-16">
         <div>
           <Logo inverse />
+          <Suspense fallback={null}>
+            <FooterHalalBadge />
+          </Suspense>
           <p className="text-cream/65 mt-5 max-w-xs text-sm leading-6">
             {de.footer.tagline}
           </p>

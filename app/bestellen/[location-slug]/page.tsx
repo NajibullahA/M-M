@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { MenuBrowser } from "@/components/menu/menu-browser";
+import { DeliveryContact } from "@/components/delivery-contact";
 import { Badge } from "@/components/ui/badge";
 import { getLocationMenu } from "@/lib/data/locations";
 import { getOpeningStatus } from "@/lib/opening-hours";
@@ -60,7 +61,19 @@ async function MenuContent({
         <div className="site-container">
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div>
-              <Badge>{de.ordering.menu.eyebrow}</Badge>
+              <div className="flex flex-wrap gap-2">
+                <Badge>{de.ordering.menu.eyebrow}</Badge>
+                {menu.location.halal && (
+                  <Badge className="bg-leaf text-white">
+                    {de.ordering.service.halal}
+                  </Badge>
+                )}
+                {menu.location.deliveryEnabled && (
+                  <Badge className="bg-orange/20">
+                    {de.ordering.service.delivery}
+                  </Badge>
+                )}
+              </div>
               <h1 className="font-display mt-4 text-5xl leading-none sm:text-6xl">
                 {menu.location.name}
               </h1>
@@ -68,6 +81,14 @@ async function MenuContent({
                 {menu.location.addressLine1}, {menu.location.postalCode}{" "}
                 {menu.location.city}
               </p>
+              {menu.location.deliveryEnabled && (
+                <div className="mt-4">
+                  <DeliveryContact
+                    phone={menu.location.phone}
+                    deliveryFeeCents={menu.location.deliveryFeeCents}
+                  />
+                </div>
+              )}
             </div>
             <Link
               href="/bestellen?wechseln=1"

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
+import { ALLERGEN_LEGEND, type AllergenCode } from "@/config/allergens";
 import { addCartItem } from "@/lib/cart";
 import { formatEuro } from "@/lib/money";
 import { de } from "@/messages/de";
@@ -42,13 +43,7 @@ function selectionHint(group: MenuOptionGroup) {
 }
 
 function ItemImage({ item }: { item: PublicMenuItem }) {
-  if (!item.imageUrl) {
-    return (
-      <div className="bg-orange/12 font-display text-ember/35 grid h-40 place-items-center text-5xl">
-        M&M
-      </div>
-    );
-  }
+  if (!item.imageUrl) return null;
 
   return (
     // Supabase Storage hosts are configured per project; native lazy loading avoids a broad host allow-list.
@@ -60,6 +55,36 @@ function ItemImage({ item }: { item: PublicMenuItem }) {
       decoding="async"
       className="h-40 w-full object-cover"
     />
+  );
+}
+
+function itemLabel(item: PublicMenuItem) {
+  return item.itemNumber ? `${item.itemNumber} · ${item.name}` : item.name;
+}
+
+function visibleGroups(
+  item: PublicMenuItem,
+  selections: Record<string, string[]>,
+) {
+  const selectedIds = new Set(Object.values(selections).flat());
+  return item.optionGroups.filter(
+    (group) =>
+      group.requiredIfOptionId === null ||
+      selectedIds.has(group.requiredIfOptionId),
+  );
+}
+
+function initialSelections(item: PublicMenuItem) {
+  return Object.fromEntries(
+    item.optionGroups
+      .filter((group) => group.requiredIfOptionId === null)
+      .map((group) => [
+        group.id,
+        group.options
+          .filter((option) => option.isAvailable && option.isDefault)
+          .map((option) => option.id),
+      ])
+      .filter(([, optionIds]) => optionIds.length > 0),
   );
 }
 
@@ -80,14 +105,15 @@ export function MenuBrowser({
   const [message, setMessage] = useState<string | null>(null);
   const [livePrice, setLivePrice] = useState<{
     key: string;
+    subtotalCents: number;
+    depositCents: number;
     totalCents: number;
   } | null>(null);
   const priceRequest = useRef(0);
   const priceKey = activeItem
     ? `${activeItem.id}:${quantity}:${JSON.stringify(selections)}`
     : "";
-  const livePriceCents =
-    livePrice?.key === priceKey ? livePrice.totalCents : null;
+  const currentPrice = livePrice?.key === priceKey ? livePrice : null;
 
   useEffect(() => {
     if (!activeItem || !activeItem.isAvailable) {
@@ -101,17 +127,25 @@ export function MenuBrowser({
       itemId: activeItem.id,
       quantity,
       selections,
+      strict: false,
     }).then((result) => {
       if (requestId !== priceRequest.current) return;
       setLivePrice(
-        result.ok ? { key: requestKey, totalCents: result.totalCents } : null,
+        result.ok
+          ? {
+              key: requestKey,
+              subtotalCents: result.subtotalCents,
+              depositCents: result.depositCents,
+              totalCents: result.totalCents,
+            }
+          : null,
       );
     });
   }, [activeItem, locationId, priceKey, quantity, selections]);
 
   function openItem(item: PublicMenuItem) {
     setActiveItem(item);
-    setSelections({});
+    setSelections(initialSelections(item));
     setQuantity(1);
     setNote("");
     setInvalidGroups([]);
@@ -129,14 +163,26 @@ export function MenuBrowser({
         : current.length < group.maxSelect
           ? [...current, optionId]
           : current;
-    setSelections((value) => ({ ...value, [group.id]: next }));
+    setSelections((value) => {
+      const updated = { ...value, [group.id]: next };
+      const selectedIds = new Set(Object.values(updated).flat());
+      for (const candidate of activeItem?.optionGroups ?? []) {
+        if (
+          candidate.requiredIfOptionId &&
+          !selectedIds.has(candidate.requiredIfOptionId)
+        ) {
+          delete updated[candidate.id];
+        }
+      }
+      return updated;
+    });
     setInvalidGroups((groups) => groups.filter((id) => id !== group.id));
   }
 
   async function addToCart() {
     if (!activeItem) return;
     const parsed = selectionSchema.safeParse({ quantity, note, selections });
-    const invalid = activeItem.optionGroups
+    const invalid = visibleGroups(activeItem, selections)
       .filter((group) => {
         const count = selections[group.id]?.length ?? 0;
         return count < group.minSelect || count > group.maxSelect;
@@ -154,6 +200,7 @@ export function MenuBrowser({
       itemId: activeItem.id,
       quantity,
       selections,
+      strict: true,
     });
     if (!price.ok) {
       setMessage(
@@ -169,11 +216,12 @@ export function MenuBrowser({
       id: crypto.randomUUID(),
       locationId,
       itemId: activeItem.id,
-      name: activeItem.name,
+      name: itemLabel(activeItem),
       quantity,
       optionIds: Object.values(selections).flat(),
       note,
-      priceEstimateCents: price.totalCents,
+      priceEstimateCents: price.subtotalCents,
+      depositEstimateCents: price.depositCents,
     });
     setMessage(de.ordering.item.addedToCart);
   }
@@ -216,7 +264,7 @@ export function MenuBrowser({
                   <ItemImage item={item} />
                   <div className="grid gap-3 p-5">
                     <div className="flex items-start justify-between gap-4">
-                      <h3 className="text-lg font-black">{item.name}</h3>
+                      <h3 className="text-lg font-black">{itemLabel(item)}</h3>
                       <span className="text-ember shrink-0 font-black">
                         {formatEuro(item.priceCents)}
                       </span>
@@ -226,7 +274,13 @@ export function MenuBrowser({
                         {item.description}
                       </p>
                     )}
-                    {item.allergens.length > 0 && (
+                    {item.depositCents > 0 && (
+                      <p className="text-charcoal/55 text-xs font-bold">
+                        + {formatEuro(item.depositCents)}{" "}
+                        {de.ordering.item.deposit}
+                      </p>
+                    )}
+                    {item.allergens && item.allergens.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {item.allergens.map((allergen) => (
                           <Badge
@@ -258,16 +312,38 @@ export function MenuBrowser({
         ))}
       </div>
 
+      {(() => {
+        const codes = Array.from(
+          new Set(
+            categories.flatMap((category) =>
+              category.items.flatMap((item) => item.allergens ?? []),
+            ),
+          ),
+        ).filter((code): code is AllergenCode => code in ALLERGEN_LEGEND);
+        if (codes.length === 0) return null;
+        return (
+          <aside className="border-charcoal/10 text-charcoal/65 mt-12 rounded-2xl border bg-white p-5 text-sm">
+            <h2 className="font-black">{de.ordering.menu.allergenLegend}</h2>
+            <p className="mt-2 leading-6">
+              {codes.map(
+                (code, index) =>
+                  `${index > 0 ? " · " : ""}${code} = ${ALLERGEN_LEGEND[code]}`,
+              )}
+            </p>
+          </aside>
+        );
+      })()}
+
       {activeItem && (
         <Dialog
           open
-          title={activeItem.name}
+          title={itemLabel(activeItem)}
           description={activeItem.description ?? undefined}
           closeLabel={de.ordering.item.close}
           onClose={() => setActiveItem(null)}
         >
           <div className="grid max-h-[60vh] gap-6 overflow-y-auto pr-1">
-            {activeItem.optionGroups.map((group) => (
+            {visibleGroups(activeItem, selections).map((group) => (
               <fieldset key={group.id} className="grid gap-3">
                 <legend className="w-full">
                   <span className="flex items-center justify-between gap-4 font-black">
@@ -303,6 +379,12 @@ export function MenuBrowser({
                     {option.priceDeltaCents > 0 && (
                       <span className="text-charcoal/60 text-sm">
                         +{formatEuro(option.priceDeltaCents)}
+                      </span>
+                    )}
+                    {option.depositCents > 0 && (
+                      <span className="text-charcoal/60 text-sm">
+                        +{formatEuro(option.depositCents)}{" "}
+                        {de.ordering.item.deposit}
                       </span>
                     )}
                   </label>
@@ -370,18 +452,36 @@ export function MenuBrowser({
                 {de.ordering.item.unavailable}
               </p>
             )}
+            {currentPrice && (
+              <dl className="border-charcoal/10 grid gap-2 border-t pt-4 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt>{de.ordering.item.subtotal}</dt>
+                  <dd className="font-bold">
+                    {formatEuro(currentPrice.subtotalCents)}
+                  </dd>
+                </div>
+                {currentPrice.depositCents > 0 && (
+                  <div className="flex justify-between gap-4">
+                    <dt>{de.ordering.item.deposit}</dt>
+                    <dd className="font-bold">
+                      {formatEuro(currentPrice.depositCents)}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
             <Button
               size="lg"
               disabled={
-                !canOrder || !activeItem.isAvailable || livePriceCents === null
+                !canOrder || !activeItem.isAvailable || currentPrice === null
               }
               onClick={addToCart}
               className="w-full"
             >
               {de.ordering.item.addToCart} ·{" "}
-              {livePriceCents === null
+              {currentPrice === null
                 ? de.ordering.item.calculating
-                : formatEuro(livePriceCents)}
+                : formatEuro(currentPrice.totalCents)}
             </Button>
           </div>
         </Dialog>

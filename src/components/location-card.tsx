@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { DeliveryContact } from "@/components/delivery-contact";
 import { ArrowIcon, ClockIcon, PinIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { buttonClassName } from "@/components/ui/button";
@@ -108,11 +109,23 @@ export function LocationCard({
       )}
 
       <div className="flex flex-wrap gap-2">
+        {location.halal && (
+          <Badge className="bg-leaf text-white">
+            {de.ordering.service.halal}
+          </Badge>
+        )}
         {location.pickupEnabled && <Badge>{de.ordering.service.pickup}</Badge>}
         {location.deliveryEnabled && (
           <Badge className="bg-orange/20">{de.ordering.service.delivery}</Badge>
         )}
       </div>
+
+      {location.deliveryEnabled && (
+        <DeliveryContact
+          phone={location.phone}
+          deliveryFeeCents={location.deliveryFeeCents}
+        />
+      )}
 
       {showHours && <WeeklyHours location={location} />}
 

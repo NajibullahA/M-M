@@ -169,6 +169,7 @@ export type Database = {
           delivery_fee_cents: number
           email: string | null
           estimated_prep_minutes: number
+          halal: boolean
           id: string
           is_active: boolean
           min_order_cents: number
@@ -191,6 +192,7 @@ export type Database = {
           delivery_fee_cents?: number
           email?: string | null
           estimated_prep_minutes?: number
+          halal?: boolean
           id?: string
           is_active?: boolean
           min_order_cents?: number
@@ -212,6 +214,7 @@ export type Database = {
           delivery_fee_cents?: number
           email?: string | null
           estimated_prep_minutes?: number
+          halal?: boolean
           id?: string
           is_active?: boolean
           min_order_cents?: number
@@ -226,13 +229,15 @@ export type Database = {
       menu_items: {
         Row: {
           additives: string[]
-          allergens: string[]
+          allergens: string[] | null
           category_id: string
           created_at: string
+          deposit_cents: number
           description: string | null
           id: string
           image_url: string | null
           is_available: boolean
+          item_number: string | null
           location_id: string
           name: string
           price_cents: number
@@ -241,13 +246,15 @@ export type Database = {
         ComputedFields: never
         Insert: {
           additives?: string[]
-          allergens?: string[]
+          allergens?: string[] | null
           category_id: string
           created_at?: string
+          deposit_cents?: number
           description?: string | null
           id?: string
           image_url?: string | null
           is_available?: boolean
+          item_number?: string | null
           location_id: string
           name: string
           price_cents: number
@@ -255,13 +262,15 @@ export type Database = {
         }
         Update: {
           additives?: string[]
-          allergens?: string[]
+          allergens?: string[] | null
           category_id?: string
           created_at?: string
+          deposit_cents?: number
           description?: string | null
           id?: string
           image_url?: string | null
           is_available?: boolean
+          item_number?: string | null
           location_id?: string
           name?: string
           price_cents?: number
@@ -292,6 +301,8 @@ export type Database = {
           menu_item_id: string
           min_select: number
           name: string
+          required_if_option_id: string | null
+          sort_order: number
         }
         ComputedFields: never
         Insert: {
@@ -301,6 +312,8 @@ export type Database = {
           menu_item_id: string
           min_select?: number
           name: string
+          required_if_option_id?: string | null
+          sort_order?: number
         }
         Update: {
           created_at?: string
@@ -309,6 +322,8 @@ export type Database = {
           menu_item_id?: string
           min_select?: number
           name?: string
+          required_if_option_id?: string | null
+          sort_order?: number
         }
         Relationships: [
           {
@@ -318,33 +333,49 @@ export type Database = {
             referencedRelation: "menu_items"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "option_groups_required_if_option_id_fkey"
+            columns: ["required_if_option_id"]
+            isOneToOne: false
+            referencedRelation: "options"
+            referencedColumns: ["id"]
+          },
         ]
       }
       options: {
         Row: {
           created_at: string
+          deposit_cents: number
           group_id: string
           id: string
           is_available: boolean
+          is_default: boolean
           name: string
           price_delta_cents: number
+          sort_order: number
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          deposit_cents?: number
           group_id: string
           id?: string
           is_available?: boolean
+          is_default?: boolean
           name: string
           price_delta_cents?: number
+          sort_order?: number
         }
         Update: {
           created_at?: string
+          deposit_cents?: number
           group_id?: string
           id?: string
           is_available?: boolean
+          is_default?: boolean
           name?: string
           price_delta_cents?: number
+          sort_order?: number
         }
         Relationships: [
           {
@@ -360,35 +391,41 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          line_deposit_cents: number
           line_total_cents: number
           menu_item_id: string | null
           name_snapshot: string
           options_snapshot: NonNullable<Json>
           order_id: string
           quantity: number
+          unit_deposit_cents_snapshot: number
           unit_price_cents_snapshot: number
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
+          line_deposit_cents?: number
           line_total_cents: number
           menu_item_id?: string | null
           name_snapshot: string
           options_snapshot?: NonNullable<Json>
           order_id: string
           quantity: number
+          unit_deposit_cents_snapshot?: number
           unit_price_cents_snapshot: number
         }
         Update: {
           created_at?: string
           id?: string
+          line_deposit_cents?: number
           line_total_cents?: number
           menu_item_id?: string | null
           name_snapshot?: string
           options_snapshot?: NonNullable<Json>
           order_id?: string
           quantity?: number
+          unit_deposit_cents_snapshot?: number
           unit_price_cents_snapshot?: number
         }
         Relationships: [
@@ -452,6 +489,7 @@ export type Database = {
           delivery_city: string | null
           delivery_fee_cents: number
           delivery_postal_code: string | null
+          deposit_cents: number
           guest_email: string | null
           guest_name: string | null
           guest_phone: string | null
@@ -477,6 +515,7 @@ export type Database = {
           delivery_city?: string | null
           delivery_fee_cents?: number
           delivery_postal_code?: string | null
+          deposit_cents?: number
           guest_email?: string | null
           guest_name?: string | null
           guest_phone?: string | null
@@ -501,6 +540,7 @@ export type Database = {
           delivery_city?: string | null
           delivery_fee_cents?: number
           delivery_postal_code?: string | null
+          deposit_cents?: number
           guest_email?: string | null
           guest_name?: string | null
           guest_phone?: string | null

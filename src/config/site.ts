@@ -12,7 +12,7 @@ export const siteConfig = {
     formatted: "Am Amtshaus 13, 44359 Dortmund (Mengede)",
   },
   phone: {
-    display: "0231 62872087",
+    display: "0231 628 720 87",
     href: "tel:+4923162872087",
   },
   rating: {

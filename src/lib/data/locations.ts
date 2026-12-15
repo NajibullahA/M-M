@@ -24,9 +24,11 @@ export const getActiveLocations = cache(async (): Promise<PublicLocation[]> => {
           postal_code,
           city,
           phone,
+          halal,
           accepts_orders,
           pickup_enabled,
           delivery_enabled,
+          delivery_fee_cents,
           location_opening_hours (id, weekday, open_time, close_time)
         `,
       )
@@ -45,9 +47,11 @@ export const getActiveLocations = cache(async (): Promise<PublicLocation[]> => {
       postalCode: location.postal_code,
       city: location.city,
       phone: location.phone,
+      halal: location.halal,
       acceptsOrders: location.accepts_orders,
       pickupEnabled: location.pickup_enabled,
       deliveryEnabled: location.delivery_enabled,
+      deliveryFeeCents: location.delivery_fee_cents,
       openingHours: [...location.location_opening_hours].sort(
         (left, right) =>
           left.weekday - right.weekday ||
@@ -77,9 +81,11 @@ export const getLocationMenu = cache(
             sort_order,
             menu_items (
               id,
+              item_number,
               name,
               description,
               price_cents,
+              deposit_cents,
               image_url,
               allergens,
               additives,
@@ -90,7 +96,17 @@ export const getLocationMenu = cache(
                 name,
                 min_select,
                 max_select,
-                options (id, name, price_delta_cents, is_available)
+                required_if_option_id,
+                sort_order,
+                options:options!options_group_id_fkey (
+                  id,
+                  name,
+                  price_delta_cents,
+                  deposit_cents,
+                  is_available,
+                  is_default,
+                  sort_order
+                )
               )
             )
           `,
@@ -107,27 +123,40 @@ export const getLocationMenu = cache(
         name: category.name,
         items: category.menu_items.map((item) => ({
           id: item.id,
+          itemNumber: item.item_number,
           name: item.name,
           description: item.description,
           priceCents: item.price_cents,
+          depositCents: item.deposit_cents,
           imageUrl: item.image_url,
           allergens: item.allergens,
           additives: item.additives,
           isAvailable: item.is_available,
-          optionGroups: item.option_groups.map((group) => ({
-            id: group.id,
-            name: group.name,
-            minSelect: group.min_select,
-            maxSelect: group.max_select,
-            options: group.options
-              .map((option) => ({
-                id: option.id,
-                name: option.name,
-                priceDeltaCents: option.price_delta_cents,
-                isAvailable: option.is_available,
-              }))
-              .sort((left, right) => left.name.localeCompare(right.name, "de")),
-          })),
+          optionGroups: item.option_groups
+            .map((group) => ({
+              id: group.id,
+              name: group.name,
+              minSelect: group.min_select,
+              maxSelect: group.max_select,
+              requiredIfOptionId: group.required_if_option_id,
+              sortOrder: group.sort_order,
+              options: group.options
+                .map((option) => ({
+                  id: option.id,
+                  name: option.name,
+                  priceDeltaCents: option.price_delta_cents,
+                  depositCents: option.deposit_cents,
+                  isAvailable: option.is_available,
+                  isDefault: option.is_default,
+                  sortOrder: option.sort_order,
+                }))
+                .sort(
+                  (left, right) =>
+                    left.sortOrder - right.sortOrder ||
+                    left.name.localeCompare(right.name, "de"),
+                ),
+            }))
+            .sort((left, right) => left.sortOrder - right.sortOrder),
         })),
       }));
 

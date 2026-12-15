@@ -47,7 +47,7 @@ Email confirmation, magic-link, and recovery emails must remain enabled in Supab
 
 ## Supabase database
 
-Migrations live in `supabase/migrations`, and local example data lives in `supabase/seed.sql`. The seed contains only `[DUMMY]` products priced at `0` cents. Ordering is enabled for the Mengede example branch and paused for the second example branch.
+Migrations live in `supabase/migrations`. The primary location and real menu are versioned there; `supabase/seed.sql` is intentionally empty until separate local-only fixtures are needed.
 
 ### Run locally
 
@@ -71,11 +71,7 @@ npx supabase db push --remote
 npx supabase gen types --lang typescript --schema public --remote > src/types/database.types.ts
 ```
 
-The seed is not pushed by the standard command. To add the clearly labeled example data intentionally, run:
-
-```bash
-npx supabase db push --remote --include-seed
-```
+Do not use `--include-seed` for production menu data; the versioned menu migration is applied by the standard push.
 
 ### One-time owner bootstrap
 

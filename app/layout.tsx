@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Footer } from "@/components/footer";
 import { AuthenticatedHeader, Header } from "@/components/header";
 import { siteConfig } from "@/config/site";
+import { getActiveLocations } from "@/lib/data/locations";
 import { de } from "@/messages/de";
 
 import "./globals.css";
@@ -22,54 +23,74 @@ const headingFont = Bebas_Neue({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: de.metadata.title,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: de.metadata.description,
-  applicationName: siteConfig.name,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "de_DE",
-    url: "/",
-    siteName: siteConfig.name,
-    title: de.metadata.title,
-    description: de.metadata.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: de.metadata.title,
-    description: de.metadata.description,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locations = await getActiveLocations();
+  const isHalal = locations.some((location) => location.halal);
+  const description = isHalal
+    ? de.metadata.description
+    : de.metadata.descriptionNonHalal;
 
-const restaurantJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Restaurant",
-  name: siteConfig.name,
-  description: siteConfig.description,
-  url: siteConfig.url,
-  telephone: siteConfig.phone.display,
-  servesCuisine: "Burger",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: siteConfig.address.street,
-    postalCode: siteConfig.address.postalCode,
-    addressLocality: siteConfig.address.city,
-    addressCountry: siteConfig.address.countryCode,
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: siteConfig.rating.value,
-    reviewCount: siteConfig.rating.reviewCount,
-    bestRating: 5,
-  },
-};
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: {
+      default: de.metadata.title,
+      template: `%s | ${siteConfig.name}`,
+    },
+    description,
+    applicationName: siteConfig.name,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "de_DE",
+      url: "/",
+      siteName: siteConfig.name,
+      title: de.metadata.title,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: de.metadata.title,
+      description,
+    },
+  };
+}
+
+async function RestaurantStructuredData() {
+  const locations = await getActiveLocations();
+  const isHalal = locations.some((location) => location.halal);
+  const restaurantJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: siteConfig.name,
+    description: isHalal ? de.metadata.description : siteConfig.description,
+    url: siteConfig.url,
+    telephone: siteConfig.phone.display,
+    servesCuisine: "Burger",
+    ...(isHalal && { suitableForDiet: "https://schema.org/HalalDiet" }),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: siteConfig.address.street,
+      postalCode: siteConfig.address.postalCode,
+      addressLocality: siteConfig.address.city,
+      addressCountry: siteConfig.address.countryCode,
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: siteConfig.rating.value,
+      reviewCount: siteConfig.rating.reviewCount,
+      bestRating: 5,
+    },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(restaurantJsonLd).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -84,12 +105,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {de.accessibility.skipToContent}
         </a>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(restaurantJsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
+        <Suspense fallback={null}>
+          <RestaurantStructuredData />
+        </Suspense>
         <Suspense fallback={<Header />}>
           <AuthenticatedHeader />
         </Suspense>

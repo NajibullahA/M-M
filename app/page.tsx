@@ -28,6 +28,20 @@ async function OrderCta() {
   );
 }
 
+async function HeroBadges() {
+  const locations = await getActiveLocations();
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge>{de.home.hero.eyebrow}</Badge>
+      {locations.some((location) => location.halal) && (
+        <Badge className="bg-leaf text-white">
+          {de.ordering.service.halal}
+        </Badge>
+      )}
+    </div>
+  );
+}
+
 async function HomeLocations() {
   const locations = await getActiveLocations();
   if (locations.length === 0) {
@@ -54,7 +68,9 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_20%,rgba(246,196,83,0.28),transparent_35%)]" />
         <div className="site-container grid items-center gap-8 py-12 md:grid-cols-[1.05fr_0.95fr] md:py-20 lg:py-24">
           <div className="max-w-2xl">
-            <Badge>{de.home.hero.eyebrow}</Badge>
+            <Suspense fallback={<Badge>{de.home.hero.eyebrow}</Badge>}>
+              <HeroBadges />
+            </Suspense>
             <h1 className="font-display text-charcoal mt-6 max-w-3xl text-6xl leading-[0.88] tracking-[0.01em] sm:text-7xl lg:text-8xl">
               {de.home.hero.title}
             </h1>
