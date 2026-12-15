@@ -212,18 +212,18 @@ export function MenuBrowser({
     }
 
     // Checkout will re-price again; this value is only the latest server estimate.
-    addCartItem({
-      id: crypto.randomUUID(),
+    const added = addCartItem(
       locationId,
-      itemId: activeItem.id,
-      name: itemLabel(activeItem),
-      quantity,
-      optionIds: Object.values(selections).flat(),
-      note,
-      priceEstimateCents: price.subtotalCents,
-      depositEstimateCents: price.depositCents,
-    });
-    setMessage(de.ordering.item.addedToCart);
+      {
+        lineId: crypto.randomUUID(),
+        itemId: activeItem.id,
+        quantity,
+        optionIds: Object.values(selections).flat(),
+        note,
+      },
+      () => window.confirm(de.ordering.cart.switchLocationConfirm),
+    );
+    if (added) setMessage(de.ordering.item.addedToCart);
   }
 
   return (

@@ -1,40 +1,78 @@
 import { z } from "zod";
 
-const storedCartItemSchema = z.object({
-  id: z.string(),
+import { cartLineSchema, type CartLine } from "@/lib/pricing/schemas";
+
+const storedCartSchema = z.object({
   locationId: z.string().uuid(),
-  itemId: z.string().uuid(),
-  name: z.string(),
-  quantity: z.number().int().min(1).max(20),
-  optionIds: z.array(z.string().uuid()),
-  note: z.string().max(500),
-  priceEstimateCents: z.number().int().nonnegative(),
-  depositEstimateCents: z.number().int().nonnegative(),
+  type: z.enum(["pickup", "delivery"]),
+  lines: z.array(cartLineSchema),
 });
 
-const cartSchema = z.array(storedCartItemSchema);
-export type StoredCartItem = z.infer<typeof storedCartItemSchema>;
-
-const STORAGE_KEY = "mm-cart";
+export type StoredCart = z.infer<typeof storedCartSchema>;
+const STORAGE_KEY = "mm-cart-v2";
 export const CART_UPDATED_EVENT = "mm-cart-updated";
 
-export function readCart(): StoredCartItem[] {
+export function readCart(): StoredCart | null {
   try {
-    const parsed = cartSchema.safeParse(
-      JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]"),
+    const parsed = storedCartSchema.safeParse(
+      JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null"),
     );
-    return parsed.success ? parsed.data : [];
+    return parsed.success ? parsed.data : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
-export function addCartItem(item: StoredCartItem) {
-  const cart = readCart();
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...cart, item]));
+function saveCart(cart: StoredCart | null) {
+  if (cart) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+  else window.localStorage.removeItem(STORAGE_KEY);
   window.dispatchEvent(new Event(CART_UPDATED_EVENT));
 }
 
+export function addCartItem(
+  locationId: string,
+  line: CartLine,
+  confirmLocationSwitch: () => boolean,
+) {
+  const current = readCart();
+  if (
+    current &&
+    current.locationId !== locationId &&
+    !confirmLocationSwitch()
+  ) {
+    return false;
+  }
+  const cart =
+    current?.locationId === locationId
+      ? current
+      : { locationId, type: "pickup" as const, lines: [] };
+  saveCart({ ...cart, lines: [...cart.lines, line] });
+  return true;
+}
+
+export function updateCartLine(lineId: string, quantity: number) {
+  const cart = readCart();
+  if (!cart) return;
+  const lines =
+    quantity < 1
+      ? cart.lines.filter((line) => line.lineId !== lineId)
+      : cart.lines.map((line) =>
+          line.lineId === lineId ? { ...line, quantity } : line,
+        );
+  saveCart(lines.length ? { ...cart, lines } : null);
+}
+
+export function setCartType(type: StoredCart["type"]) {
+  const cart = readCart();
+  if (cart) saveCart({ ...cart, type });
+}
+
+export function clearCart() {
+  saveCart(null);
+}
+
 export function getCartQuantity() {
-  return readCart().reduce((total, item) => total + item.quantity, 0);
+  return (
+    readCart()?.lines.reduce((total, line) => total + line.quantity, 0) ?? 0
+  );
 }

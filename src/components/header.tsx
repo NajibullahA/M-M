@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { logoutAction } from "@/actions/auth";
-import { CartIndicator } from "@/components/cart-indicator";
-import { CartIcon, UserIcon } from "@/components/icons";
+import { CartDrawer } from "@/components/cart-drawer";
+import { UserIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import type { AppRole } from "@/lib/auth/guards";
@@ -62,14 +62,7 @@ export function Header({ auth = null }: { auth?: HeaderAuth }) {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
-          <Link
-            href="/bestellen"
-            aria-label={de.accessibility.cart}
-            className={iconLinkClass}
-          >
-            <CartIcon className="size-5" />
-            <CartIndicator />
-          </Link>
+          <CartDrawer className={iconLinkClass} />
 
           {auth ? (
             <details className="group relative">

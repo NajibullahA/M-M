@@ -391,10 +391,12 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          item_number_snapshot: string | null
           line_deposit_cents: number
           line_total_cents: number
           menu_item_id: string | null
           name_snapshot: string
+          note: string | null
           options_snapshot: NonNullable<Json>
           order_id: string
           quantity: number
@@ -405,10 +407,12 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          item_number_snapshot?: string | null
           line_deposit_cents?: number
           line_total_cents: number
           menu_item_id?: string | null
           name_snapshot: string
+          note?: string | null
           options_snapshot?: NonNullable<Json>
           order_id: string
           quantity: number
@@ -418,10 +422,12 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          item_number_snapshot?: string | null
           line_deposit_cents?: number
           line_total_cents?: number
           menu_item_id?: string | null
           name_snapshot?: string
+          note?: string | null
           options_snapshot?: NonNullable<Json>
           order_id?: string
           quantity?: number
@@ -495,6 +501,7 @@ export type Database = {
           guest_phone: string | null
           guest_token: string | null
           id: string
+          idempotency_key: string | null
           location_id: string
           notes: string | null
           order_date: string
@@ -521,6 +528,7 @@ export type Database = {
           guest_phone?: string | null
           guest_token?: string | null
           id?: string
+          idempotency_key?: string | null
           location_id: string
           notes?: string | null
           order_date?: string
@@ -546,6 +554,7 @@ export type Database = {
           guest_phone?: string | null
           guest_token?: string | null
           id?: string
+          idempotency_key?: string | null
           location_id?: string
           notes?: string | null
           order_date?: string
