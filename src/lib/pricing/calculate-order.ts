@@ -117,14 +117,17 @@ export function calculateOrderPrice(
         group.options.map((option) => [option.id, { option, group }] as const),
       ),
     );
-    const selectedOptions: PricingOption[] = [];
+    const selectedOptions: Array<{
+      option: PricingOption;
+      group: PricingGroup;
+    }> = [];
 
     for (const optionId of selectedIds) {
       const entry = optionsById.get(optionId);
       if (!entry) throw new PricingError("invalid_selection");
       if (!entry.option.isAvailable)
         throw new PricingError("option_unavailable");
-      selectedOptions.push(entry.option);
+      selectedOptions.push(entry);
     }
 
     for (const group of item.groups) {
@@ -143,11 +146,11 @@ export function calculateOrderPrice(
     }
 
     const unitPriceCents = selectedOptions.reduce(
-      (sum, option) => sum + option.priceDeltaCents,
+      (sum, { option }) => sum + option.priceDeltaCents,
       item.priceCents,
     );
     const unitDepositCents = selectedOptions.reduce(
-      (sum, option) => sum + option.depositCents,
+      (sum, { option }) => sum + option.depositCents,
       item.depositCents,
     );
     return {
@@ -160,9 +163,11 @@ export function calculateOrderPrice(
       unitDepositCents,
       lineSubtotalCents: unitPriceCents * line.quantity,
       lineDepositCents: unitDepositCents * line.quantity,
-      options: selectedOptions.map((option) => ({
+      options: selectedOptions.map(({ option, group }) => ({
         id: option.id,
         name: option.name,
+        groupId: group.id,
+        groupName: group.name,
         priceDeltaCents: option.priceDeltaCents,
         depositCents: option.depositCents,
       })),

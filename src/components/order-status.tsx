@@ -23,6 +23,12 @@ type OrderView = {
     line_total_cents: number;
     line_deposit_cents: number;
   }>;
+  order_status_history: Array<{
+    id: string;
+    status: keyof typeof de.ordering.orderStatus;
+    reason: string | null;
+    changed_at: string;
+  }>;
 };
 
 export function OrderStatus({ id, token }: { id: string; token?: string }) {
@@ -112,6 +118,32 @@ export function OrderStatus({ id, token }: { id: string; token?: string }) {
             <dd>{formatEuro(order.total_cents)}</dd>
           </div>
         </dl>
+      </div>
+      <div className="rounded-3xl bg-white p-6">
+        <h2 className="font-display text-3xl">
+          {de.ordering.confirmation.history}
+        </h2>
+        <ol className="mt-4 grid gap-3">
+          {[...order.order_status_history]
+            .sort((left, right) =>
+              left.changed_at.localeCompare(right.changed_at),
+            )
+            .map((entry) => (
+              <li key={entry.id} className="border-charcoal/10 border-l-4 pl-4">
+                <p className="font-black">
+                  {de.ordering.orderStatus[entry.status]}
+                </p>
+                <p className="text-charcoal/55 text-sm">
+                  {new Intl.DateTimeFormat("de-DE", {
+                    timeZone: "Europe/Berlin",
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }).format(new Date(entry.changed_at))}
+                </p>
+                {entry.reason && <p className="mt-1 text-sm">{entry.reason}</p>}
+              </li>
+            ))}
+        </ol>
       </div>
     </div>
   );

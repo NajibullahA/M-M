@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "17.1"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       categories: {
@@ -458,6 +483,7 @@ export type Database = {
           created_at: string
           id: string
           order_id: string
+          reason: string | null
           status: Database["public"]["Enums"]["order_status"]
         }
         ComputedFields: never
@@ -467,6 +493,7 @@ export type Database = {
           created_at?: string
           id?: string
           order_id: string
+          reason?: string | null
           status: Database["public"]["Enums"]["order_status"]
         }
         Update: {
@@ -475,6 +502,7 @@ export type Database = {
           created_at?: string
           id?: string
           order_id?: string
+          reason?: string | null
           status?: Database["public"]["Enums"]["order_status"]
         }
         Relationships: [
@@ -489,6 +517,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          cancellation_reason: string | null
           created_at: string
           delivery_address_line1: string | null
           delivery_address_line2: string | null
@@ -509,6 +538,7 @@ export type Database = {
           payment_status: Database["public"]["Enums"]["payment_status"]
           requested_time: string | null
           status: Database["public"]["Enums"]["order_status"]
+          status_changed_by: string | null
           subtotal_cents: number
           total_cents: number
           type: Database["public"]["Enums"]["order_type"]
@@ -516,6 +546,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cancellation_reason?: string | null
           created_at?: string
           delivery_address_line1?: string | null
           delivery_address_line2?: string | null
@@ -536,12 +567,14 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"]
           requested_time?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          status_changed_by?: string | null
           subtotal_cents?: number
           total_cents?: number
           type: Database["public"]["Enums"]["order_type"]
           user_id?: string | null
         }
         Update: {
+          cancellation_reason?: string | null
           created_at?: string
           delivery_address_line1?: string | null
           delivery_address_line2?: string | null
@@ -562,6 +595,7 @@ export type Database = {
           payment_status?: Database["public"]["Enums"]["payment_status"]
           requested_time?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          status_changed_by?: string | null
           subtotal_cents?: number
           total_cents?: number
           type?: Database["public"]["Enums"]["order_type"]
@@ -791,6 +825,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       order_status: [

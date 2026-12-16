@@ -1,0 +1,85 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import { requireAdmin } from "@/lib/admin/context";
+import { canAccessBranch } from "@/lib/admin/permissions";
+import { canTransitionOrder } from "@/lib/admin/order-workflow";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+const transitionSchema = z
+  .object({
+    orderId: z.string().uuid(),
+    status: z.enum([
+      "pending_payment",
+      "new",
+      "accepted",
+      "preparing",
+      "ready",
+      "out_for_delivery",
+      "completed",
+      "cancelled",
+    ]),
+    reason: z.string().trim().max(500).optional().default(""),
+  })
+  .superRefine((value, context) => {
+    if (value.status === "cancelled" && value.reason.length < 3) {
+      context.addIssue({
+        code: "custom",
+        path: ["reason"],
+        message: "required",
+      });
+    }
+  });
+
+export type OrderActionResult = {
+  ok: boolean;
+  error?: "invalid" | "forbidden" | "transition" | "failed";
+};
+
+export async function transitionOrderAction(
+  input: unknown,
+): Promise<OrderActionResult> {
+  const parsed = transitionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const currentUser = await requireAdmin();
+  const admin = createAdminClient();
+  const { data: order, error: loadError } = await admin
+    .from("orders")
+    .select("id,location_id,status,type")
+    .eq("id", parsed.data.orderId)
+    .maybeSingle();
+  if (loadError || !order) return { ok: false, error: "failed" };
+  if (
+    !canAccessBranch(
+      currentUser.role,
+      currentUser.accessibleLocationIds,
+      order.location_id,
+    )
+  ) {
+    return { ok: false, error: "forbidden" };
+  }
+  if (!canTransitionOrder(order.status, parsed.data.status, order.type)) {
+    return { ok: false, error: "transition" };
+  }
+
+  const { data: updated, error } = await admin
+    .from("orders")
+    .update({
+      status: parsed.data.status,
+      status_changed_by: currentUser.user.id,
+      cancellation_reason:
+        parsed.data.status === "cancelled" ? parsed.data.reason : null,
+    })
+    .eq("id", order.id)
+    .eq("status", order.status)
+    .select("id")
+    .maybeSingle();
+  if (error || !updated) return { ok: false, error: "transition" };
+  revalidatePath("/admin");
+  revalidatePath("/admin/bestellungen/verlauf");
+  revalidatePath("/admin/umsatz");
+  revalidatePath(`/order/${order.id}`);
+  return { ok: true };
+}

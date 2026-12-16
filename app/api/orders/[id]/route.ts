@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 const idSchema = z.string().uuid();
 const tokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const attempts = new Map<string, { count: number; resetAt: number }>();
-const orderSelect = `id,order_number,status,type,subtotal_cents,deposit_cents,delivery_fee_cents,total_cents,requested_time,created_at,user_id,guest_token,order_items(id,item_number_snapshot,name_snapshot,note,quantity,options_snapshot,line_total_cents,line_deposit_cents)`;
+const orderSelect = `id,order_number,status,type,subtotal_cents,deposit_cents,delivery_fee_cents,total_cents,requested_time,created_at,user_id,guest_token,order_items(id,item_number_snapshot,name_snapshot,note,quantity,options_snapshot,line_total_cents,line_deposit_cents),order_status_history(id,status,reason,changed_at)`;
 
 function limited(key: string) {
   const now = Date.now();

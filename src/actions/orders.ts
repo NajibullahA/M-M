@@ -91,9 +91,11 @@ export async function createOrder(input: unknown) {
       .insert({
         location_id: value.locationId,
         user_id: currentUser?.user.id ?? null,
-        guest_name: currentUser ? null : value.guestName,
-        guest_email: currentUser ? null : value.guestEmail,
-        guest_phone: currentUser ? null : value.guestPhone,
+        // Keep a contact snapshot even for registered customers so the kitchen
+        // is not affected by later profile changes.
+        guest_name: value.guestName,
+        guest_email: value.guestEmail,
+        guest_phone: value.guestPhone,
         type: value.type,
         delivery_address_line1:
           value.type === "delivery" ? value.deliveryAddressLine1 : null,
