@@ -183,4 +183,35 @@ describe("calculateOrderPrice", () => {
       ),
     ).toBe("minimum_order");
   });
+
+  it("revalidates selections for reorders without requiring an open branch", () => {
+    const unavailableLocation = {
+      ...catalog,
+      location: {
+        ...catalog.location,
+        acceptsOrders: false,
+        isOpen: false,
+        pickupEnabled: false,
+        minOrderCents: 5000,
+      },
+    };
+    expect(
+      calculateOrderPrice(
+        {
+          type: "pickup",
+          mode: "reorder",
+          lines: [line(["as-menu", "cola"])],
+        },
+        unavailableLocation,
+      ).subtotalCents,
+    ).toBe(1500);
+    expect(
+      errorCode(() =>
+        calculateOrderPrice(
+          { type: "pickup", mode: "reorder", lines: [line(["as-menu"])] },
+          unavailableLocation,
+        ),
+      ),
+    ).toBe("invalid_selection");
+  });
 });

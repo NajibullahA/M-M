@@ -71,6 +71,24 @@ export function clearCart() {
   saveCart(null);
 }
 
+export function replaceCart(
+  input: StoredCart,
+  confirmLocationSwitch: () => boolean,
+) {
+  const parsed = storedCartSchema.safeParse(input);
+  if (!parsed.success) return false;
+  const current = readCart();
+  if (
+    current &&
+    current.locationId !== parsed.data.locationId &&
+    !confirmLocationSwitch()
+  ) {
+    return false;
+  }
+  saveCart(parsed.data);
+  return true;
+}
+
 export function getCartQuantity() {
   return (
     readCart()?.lines.reduce((total, line) => total + line.quantity, 0) ?? 0

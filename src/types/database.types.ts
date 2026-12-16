@@ -517,6 +517,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          anonymized_at: string | null
           cancellation_reason: string | null
           created_at: string
           delivery_address_line1: string | null
@@ -546,6 +547,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          anonymized_at?: string | null
           cancellation_reason?: string | null
           created_at?: string
           delivery_address_line1?: string | null
@@ -574,6 +576,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          anonymized_at?: string | null
           cancellation_reason?: string | null
           created_at?: string
           delivery_address_line1?: string | null
@@ -653,6 +656,37 @@ export type Database = {
           },
         ]
       }
+      privacy_requests: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          email_hash: string
+          id: string
+          status: Database["public"]["Enums"]["privacy_request_status"]
+          type: Database["public"]["Enums"]["privacy_request_type"]
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          email_hash: string
+          id?: string
+          status?: Database["public"]["Enums"]["privacy_request_status"]
+          type: Database["public"]["Enums"]["privacy_request_type"]
+          user_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          email_hash?: string
+          id?: string
+          status?: Database["public"]["Enums"]["privacy_request_status"]
+          type?: Database["public"]["Enums"]["privacy_request_type"]
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -678,12 +712,66 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_delivery_addresses: {
+        Row: {
+          address_line1: string
+          address_line2: string | null
+          city: string
+          created_at: string
+          full_name: string
+          id: string
+          is_default: boolean
+          label: string
+          postal_code: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_line1: string
+          address_line2?: string | null
+          city: string
+          created_at?: string
+          full_name: string
+          id?: string
+          is_default?: boolean
+          label: string
+          postal_code: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address_line1?: string
+          address_line2?: string | null
+          city?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          postal_code?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      count_linkable_guest_orders: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
+      delete_account_data: {
+        Args: { p_email_hash: string; p_user_id: string }
+        Returns: undefined
+      }
+      link_confirmed_guest_orders: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
     }
     Enums: {
       order_status:
@@ -699,6 +787,8 @@ export type Database = {
       payment_provider: "stripe"
       payment_record_status: "pending" | "succeeded" | "failed" | "refunded"
       payment_status: "unpaid" | "paid" | "refunded" | "failed"
+      privacy_request_status: "pending" | "completed" | "failed"
+      privacy_request_type: "export" | "deletion"
       user_role: "customer" | "manager" | "owner"
     }
     CompositeTypes: {
@@ -844,6 +934,8 @@ export const Constants = {
       payment_provider: ["stripe"],
       payment_record_status: ["pending", "succeeded", "failed", "refunded"],
       payment_status: ["unpaid", "paid", "refunded", "failed"],
+      privacy_request_status: ["pending", "completed", "failed"],
+      privacy_request_type: ["export", "deletion"],
       user_role: ["customer", "manager", "owner"],
     },
   },

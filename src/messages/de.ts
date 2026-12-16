@@ -62,12 +62,89 @@ export const de = {
     },
     account: {
       title: "Mein Konto",
-      description: "Dein persönlicher Bereich wird hier weiter ausgebaut.",
+      description: "Profil, Lieferadressen und Datenschutz verwalten.",
       email: "E-Mail",
       role: "Rolle",
       locations: "Zugeordnete Filialen",
       noLocations: "Keine Filiale zugeordnet",
       locationCount: "Anzahl erreichbarer Filialen",
+      navigation: "Kontonavigation",
+      overview: "Profil & Adressen",
+      orders: "Meine Bestellungen",
+      profile: {
+        title: "Profil",
+        name: "Name",
+        phone: "Telefonnummer",
+        save: "Profil speichern",
+        saved: "Das Profil wurde gespeichert.",
+      },
+      addresses: {
+        title: "Gespeicherte Lieferadressen",
+        add: "Adresse hinzufügen",
+        edit: "Adresse bearbeiten",
+        label: "Bezeichnung",
+        labelPlaceholder: "Zum Beispiel Zuhause oder Arbeit",
+        recipient: "Empfängername",
+        address1: "Straße und Hausnummer",
+        address2: "Adresszusatz",
+        postalCode: "Postleitzahl",
+        city: "Ort",
+        default: "Standardadresse",
+        makeDefault: "Als Standard festlegen",
+        save: "Adresse speichern",
+        saved: "Die Adresse wurde gespeichert.",
+        delete: "Adresse löschen",
+        deleteConfirm: "Diese gespeicherte Adresse wirklich löschen?",
+        empty: "Noch keine Lieferadresse gespeichert.",
+      },
+      guestOrders: {
+        title: "Frühere Gastbestellungen gefunden",
+        description:
+          "Deine bestätigte E-Mail-Adresse stimmt mit früheren Gastbestellungen überein.",
+        link: "Gastbestellungen mit meinem Konto verknüpfen",
+        linked: "Die Gastbestellungen wurden mit deinem Konto verknüpft.",
+      },
+      privacy: {
+        title: "Datenschutz",
+        description:
+          "Du kannst eine Kopie deiner gespeicherten Daten herunterladen oder dein Konto löschen.",
+        export: "Datenexport herunterladen",
+        exportHint: "Der Export wird als JSON-Datei bereitgestellt.",
+        deleteTitle: "Konto löschen",
+        deleteDescription:
+          "Profil und Adressen werden gelöscht. Bestellungen bleiben für gesetzliche Aufbewahrungsfristen anonymisiert erhalten.",
+        deleteConfirmation: "KONTO LÖSCHEN",
+        deleteLabel: "Zur Bestätigung „KONTO LÖSCHEN“ eingeben",
+        delete: "Konto endgültig löschen",
+        deleteConfirm:
+          "Das Konto wird unwiderruflich gelöscht. Möchtest du fortfahren?",
+      },
+      orderHistory: {
+        title: "Meine Bestellungen",
+        description:
+          "Bestellungen ansehen und verfügbare Artikel erneut bestellen.",
+        empty: "Du hast noch keine Bestellung aufgegeben.",
+        details: "Details anzeigen",
+        reorder: "Nochmal bestellen",
+        reordering: "Warenkorb wird vorbereitet …",
+        reordered: "Der Warenkorb wurde mit den verfügbaren Artikeln gefüllt.",
+        openMenu: "Zur Speisekarte",
+        unavailableItem:
+          "{item} ist nicht mehr verfügbar und wurde übersprungen.",
+        unavailableOption:
+          "{option} bei {item} ist nicht mehr verfügbar und wurde entfernt.",
+        invalidConfiguration:
+          "{item} kann mit der bisherigen Auswahl nicht mehr bestellt werden und wurde übersprungen.",
+        differentBranch:
+          "Der aktuelle Warenkorb gehört zu einer anderen Filiale. Warenkorb ersetzen?",
+        failed: "Die Bestellung konnte nicht erneut zusammengestellt werden.",
+      },
+      errors: {
+        invalid: "Bitte prüfe deine Eingaben.",
+        failed: "Die Änderung konnte nicht gespeichert werden.",
+        unauthorized: "Bitte melde dich erneut an.",
+        confirmedEmailRequired: "Bitte bestätige zuerst deine E-Mail-Adresse.",
+      },
     },
     admin: {
       title: "Adminbereich",
@@ -88,6 +165,8 @@ export const de = {
         "Wenn ein Konto zu dieser Adresse existiert, wurde ein Link zum Zurücksetzen gesendet.",
       passwordUpdated:
         "Dein Passwort wurde geändert. Du kannst dich jetzt anmelden.",
+      accountDeleted:
+        "Dein Konto wurde gelöscht. Aufbewahrungspflichtige Bestellungen wurden anonymisiert.",
     },
     errors: {
       emailRequired: "Bitte gib deine E-Mail-Adresse ein.",

@@ -2,17 +2,14 @@ import "server-only";
 
 import { z } from "zod";
 
+import {
+  parseOrderOptions,
+  type OrderOptionSnapshot,
+} from "@/lib/orders/snapshots";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Enums, Json, Tables } from "@/types/database.types";
+import type { Enums, Tables } from "@/types/database.types";
 
-export type OrderOptionSnapshot = {
-  id?: string;
-  name: string;
-  groupId?: string;
-  groupName?: string;
-  priceDeltaCents?: number;
-  depositCents?: number;
-};
+export type { OrderOptionSnapshot } from "@/lib/orders/snapshots";
 
 export type AdminOrder = {
   id: string;
@@ -49,20 +46,6 @@ export type AdminOrder = {
     changedAt: string;
   }>;
 };
-
-const optionSchema = z.object({
-  id: z.string().optional(),
-  name: z.string(),
-  groupId: z.string().optional(),
-  groupName: z.string().optional(),
-  priceDeltaCents: z.number().int().optional(),
-  depositCents: z.number().int().optional(),
-});
-
-function parseOptions(value: Json): OrderOptionSnapshot[] {
-  const parsed = z.array(optionSchema).safeParse(value);
-  return parsed.success ? parsed.data : [];
-}
 
 const orderSelect = `id,order_number,location_id,status,payment_status,type,guest_name,guest_email,guest_phone,user_id,delivery_address_line1,delivery_address_line2,delivery_postal_code,delivery_city,requested_time,notes,created_at,subtotal_cents,deposit_cents,delivery_fee_cents,total_cents,cancellation_reason,locations!orders_location_id_fkey(name),order_items(id,item_number_snapshot,name_snapshot,note,quantity,options_snapshot,line_total_cents,line_deposit_cents,created_at),order_status_history(id,status,reason,changed_at)`;
 
@@ -186,7 +169,7 @@ async function mapOrders(rows: OrderRow[]): Promise<AdminOrder[]> {
           quantity: item.quantity,
           lineTotalCents: item.line_total_cents,
           lineDepositCents: item.line_deposit_cents,
-          options: parseOptions(item.options_snapshot),
+          options: parseOrderOptions(item.options_snapshot),
         })),
       history: [...row.order_status_history]
         .sort((a, b) => a.changed_at.localeCompare(b.changed_at))

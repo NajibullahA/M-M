@@ -54,11 +54,13 @@ export function LoginForm() {
   const queryMessage =
     searchParams.get("message") === "password-updated"
       ? de.auth.status.passwordUpdated
-      : searchParams.get("error") === "not-authorized"
-        ? de.auth.errors.unauthorized
-        : searchParams.get("error") === "auth-callback"
-          ? de.auth.errors.callback
-          : undefined;
+      : searchParams.get("message") === "account-deleted"
+        ? de.auth.status.accountDeleted
+        : searchParams.get("error") === "not-authorized"
+          ? de.auth.errors.unauthorized
+          : searchParams.get("error") === "auth-callback"
+            ? de.auth.errors.callback
+            : undefined;
 
   return (
     <div className="grid gap-6">

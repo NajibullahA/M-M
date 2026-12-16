@@ -50,7 +50,7 @@ export type PricingInput = {
   type: "pickup" | "delivery";
   postalCode?: string;
   lines: PricingLineInput[];
-  mode?: "order" | "configuration";
+  mode?: "order" | "configuration" | "reorder";
 };
 
 export class PricingError extends Error {
@@ -81,18 +81,31 @@ export function calculateOrderPrice(
   },
 ) {
   const strict = input.mode !== "configuration";
+  const validateFulfillment = input.mode !== "reorder";
   if (input.lines.length === 0) throw new PricingError("empty_cart");
-  if (strict && !catalog.location.acceptsOrders)
+  if (strict && input.mode !== "reorder" && !catalog.location.acceptsOrders)
     throw new PricingError("orders_paused");
-  if (strict && !catalog.location.isOpen)
+  if (strict && input.mode !== "reorder" && !catalog.location.isOpen)
     throw new PricingError("branch_closed");
-  if (input.type === "pickup" && !catalog.location.pickupEnabled)
+  if (
+    validateFulfillment &&
+    input.type === "pickup" &&
+    !catalog.location.pickupEnabled
+  )
     throw new PricingError("fulfillment_unavailable");
-  if (input.type === "delivery" && !catalog.location.deliveryEnabled)
+  if (
+    validateFulfillment &&
+    input.type === "delivery" &&
+    !catalog.location.deliveryEnabled
+  )
     throw new PricingError("fulfillment_unavailable");
 
   let zone: PricingZone | undefined;
-  if (input.type === "delivery" && catalog.zones.length > 0) {
+  if (
+    validateFulfillment &&
+    input.type === "delivery" &&
+    catalog.zones.length > 0
+  ) {
     if (!input.postalCode) throw new PricingError("delivery_postal_required");
     zone = catalog.zones.find((entry) => entry.postalCode === input.postalCode);
     if (!zone) throw new PricingError("outside_delivery_zone");
@@ -183,7 +196,7 @@ export function calculateOrderPrice(
     0,
   );
   const minimumCents = zone?.minOrderCents ?? catalog.location.minOrderCents;
-  if (strict && subtotalCents < minimumCents)
+  if (strict && input.mode !== "reorder" && subtotalCents < minimumCents)
     throw new PricingError("minimum_order", minimumCents);
   const deliveryFeeCents =
     input.type === "delivery" ? catalog.location.deliveryFeeCents : 0;
