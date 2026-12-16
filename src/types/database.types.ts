@@ -412,6 +412,66 @@ export type Database = {
           },
         ]
       }
+      order_email_outbox: {
+        Row: {
+          attempts: number
+          available_at: string
+          created_at: string
+          event: Database["public"]["Enums"]["order_email_event"]
+          id: string
+          last_error: string | null
+          locked_at: string | null
+          order_id: string
+          recipient_email: string
+          recipient_kind: Database["public"]["Enums"]["email_recipient_kind"]
+          resend_email_id: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_delivery_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          available_at?: string
+          created_at?: string
+          event: Database["public"]["Enums"]["order_email_event"]
+          id?: string
+          last_error?: string | null
+          locked_at?: string | null
+          order_id: string
+          recipient_email: string
+          recipient_kind: Database["public"]["Enums"]["email_recipient_kind"]
+          resend_email_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_delivery_status"]
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          available_at?: string
+          created_at?: string
+          event?: Database["public"]["Enums"]["order_email_event"]
+          id?: string
+          last_error?: string | null
+          locked_at?: string | null
+          order_id?: string
+          recipient_email?: string
+          recipient_kind?: Database["public"]["Enums"]["email_recipient_kind"]
+          resend_email_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_delivery_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_email_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string
@@ -760,6 +820,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_order_email_outbox: {
+        Args: { p_limit?: number; p_order_id?: string }
+        Returns: {
+          attempts: number
+          available_at: string
+          created_at: string
+          event: Database["public"]["Enums"]["order_email_event"]
+          id: string
+          last_error: string | null
+          locked_at: string | null
+          order_id: string
+          recipient_email: string
+          recipient_kind: Database["public"]["Enums"]["email_recipient_kind"]
+          resend_email_id: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_delivery_status"]
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "order_email_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       count_linkable_guest_orders: {
         Args: { p_user_id: string }
         Returns: number
@@ -774,6 +859,13 @@ export type Database = {
       }
     }
     Enums: {
+      email_delivery_status: "pending" | "processing" | "sent" | "failed"
+      email_recipient_kind: "customer" | "branch"
+      order_email_event:
+        | "order_received"
+        | "ready"
+        | "out_for_delivery"
+        | "cancelled"
       order_status:
         | "pending_payment"
         | "new"
@@ -920,6 +1012,14 @@ export const Constants = {
   },
   public: {
     Enums: {
+      email_delivery_status: ["pending", "processing", "sent", "failed"],
+      email_recipient_kind: ["customer", "branch"],
+      order_email_event: [
+        "order_received",
+        "ready",
+        "out_for_delivery",
+        "cancelled",
+      ],
       order_status: [
         "pending_payment",
         "new",

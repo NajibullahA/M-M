@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/context";
 import { canAccessBranch } from "@/lib/admin/permissions";
 import { canTransitionOrder } from "@/lib/admin/order-workflow";
+import { scheduleOrderEmails } from "@/lib/email/schedule-order-emails";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const transitionSchema = z
@@ -81,5 +82,12 @@ export async function transitionOrderAction(
   revalidatePath("/admin/bestellungen/verlauf");
   revalidatePath("/admin/umsatz");
   revalidatePath(`/order/${order.id}`);
+  if (
+    parsed.data.status === "ready" ||
+    parsed.data.status === "out_for_delivery" ||
+    parsed.data.status === "cancelled"
+  ) {
+    scheduleOrderEmails(order.id);
+  }
   return { ok: true };
 }

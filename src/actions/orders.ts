@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { getOpeningStatus } from "@/lib/opening-hours";
+import { scheduleOrderEmails } from "@/lib/email/schedule-order-emails";
 import { PricingError } from "@/lib/pricing/calculate-order";
 import { priceCartFromDatabase } from "@/lib/pricing/price-cart";
 import { cartRequestSchema } from "@/lib/pricing/schemas";
@@ -59,8 +60,10 @@ export async function createOrder(input: unknown) {
     .select("id, guest_token")
     .eq("idempotency_key", value.idempotencyKey)
     .maybeSingle();
-  if (existing)
+  if (existing) {
+    scheduleOrderEmails(existing.id);
     return { ok: true as const, id: existing.id, token: existing.guest_token };
+  }
 
   try {
     const pricing = await priceCartFromDatabase({
@@ -124,12 +127,14 @@ export async function createOrder(input: unknown) {
           .select("id,guest_token")
           .eq("idempotency_key", value.idempotencyKey)
           .single();
-        if (duplicate)
+        if (duplicate) {
+          scheduleOrderEmails(duplicate.id);
           return {
             ok: true as const,
             id: duplicate.id,
             token: duplicate.guest_token,
           };
+        }
       }
       return { ok: false as const, code: "save_failed" as const };
     }
@@ -153,6 +158,7 @@ export async function createOrder(input: unknown) {
       await admin.from("orders").delete().eq("id", order.id);
       return { ok: false as const, code: "save_failed" as const };
     }
+    scheduleOrderEmails(order.id);
     return { ok: true as const, id: order.id, token: order.guest_token };
   } catch (error) {
     return {

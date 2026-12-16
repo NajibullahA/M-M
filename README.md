@@ -84,3 +84,44 @@ where id = (select id from auth.users where email = 'owner@example.com');
 ```
 
 Future role and branch assignments can then be managed by that owner under RLS.
+
+## Transactional email (Resend)
+
+Order emails are written to a database outbox in the same transaction as the
+order/status change. An immediate background attempt sends them through Resend;
+the protected cron route retries failures. Stable idempotency keys prevent a
+retry from creating a second email.
+
+Configure these values locally and in Vercel:
+
+```bash
+RESEND_API_KEY=re_...
+RESEND_FROM_EMAIL="M&M Burger <bestellung@YOUR_DOMAIN>"
+CRON_SECRET=A_LONG_RANDOM_SECRET
+```
+
+`RESEND_FROM_EMAIL` must use a domain verified in Resend. If a location has an
+email address, that address also receives the optional internal notification
+for each new order. The cron in `vercel.json` runs every minute and therefore
+requires a Vercel plan that supports per-minute cron jobs. Vercel automatically
+sends `Authorization: Bearer CRON_SECRET` to the route.
+
+### Sender-domain DNS records
+
+Add the exact values shown under **Resend → Domains → your domain**. Resend
+normally provides these records (the generated/region-specific values must be
+copied from the dashboard):
+
+| Type | Host/name           | Value                                               | Priority |
+| ---- | ------------------- | --------------------------------------------------- | -------- |
+| TXT  | `resend._domainkey` | The DKIM public key from Resend                     | –        |
+| MX   | `send`              | The Resend/Amazon SES feedback host shown in Resend | `10`     |
+| TXT  | `send`              | `v=spf1 include:amazonses.com ~all`                 | –        |
+
+DMARC is recommended as an additional TXT record at `_dmarc`; start with a
+monitoring policy appropriate for your domain and tighten it after reviewing
+reports. DNS verification may take some time after the records are published.
+
+Resend references: [domain setup](https://resend.com/docs/dashboard/domains/introduction),
+[idempotency keys](https://resend.com/changelog/idempotency-keys), and
+[DMARC guidance](https://resend.com/guides/email/deliverability/why-emails-go-to-spam).
