@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 
 import { previewCart } from "@/actions/menu";
 import { CartIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import {
+  CART_OPEN_EVENT,
   CART_UPDATED_EVENT,
   readCart,
   setCartType,
@@ -18,40 +20,48 @@ import { de } from "@/messages/de";
 
 type Preview = Extract<Awaited<ReturnType<typeof previewCart>>, { ok: true }>;
 
+function errorText(code: string) {
+  return code in de.ordering.cart.errors
+    ? de.ordering.cart.errors[code as keyof typeof de.ordering.cart.errors]
+    : de.ordering.cart.errors.invalid;
+}
+
 export function CartDrawer({ className }: { className: string }) {
   const [open, setOpen] = useState(false);
   const [cart, setCart] = useState<StoredCart | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [previewKey, setPreviewKey] = useState("");
+  const cartKey = cart ? JSON.stringify(cart) : "";
 
   useEffect(() => {
     const update = () => setCart(readCart());
+    const show = () => setOpen(true);
     update();
     window.addEventListener(CART_UPDATED_EVENT, update);
+    window.addEventListener(CART_OPEN_EVENT, show);
     window.addEventListener("storage", update);
     return () => {
       window.removeEventListener(CART_UPDATED_EVENT, update);
+      window.removeEventListener(CART_OPEN_EVENT, show);
       window.removeEventListener("storage", update);
     };
   }, []);
 
   useEffect(() => {
     if (!cart?.lines.length) return;
+    const requestKey = JSON.stringify(cart);
     let active = true;
     void previewCart(cart).then((result) => {
       if (!active) return;
       if (result.ok) {
         setPreview(result);
         setError(null);
+        setPreviewKey(requestKey);
       } else {
         setPreview(null);
-        setError(
-          result.code in de.ordering.cart.errors
-            ? de.ordering.cart.errors[
-                result.code as keyof typeof de.ordering.cart.errors
-              ]
-            : de.ordering.cart.errors.invalid,
-        );
+        setError(errorText(result.code));
+        setPreviewKey(requestKey);
       }
     });
     return () => {
@@ -61,6 +71,45 @@ export function CartDrawer({ className }: { className: string }) {
 
   const quantity =
     cart?.lines.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
+  const currentPreview =
+    quantity > 0 && previewKey === cartKey ? preview : null;
+  const currentError = quantity > 0 && previewKey === cartKey ? error : null;
+  const checkoutReason = !quantity
+    ? de.ordering.cart.emptyCheckoutReason
+    : !currentPreview && !currentError
+      ? de.ordering.cart.checking
+      : currentPreview?.checkoutError
+        ? errorText(currentPreview.checkoutError)
+        : currentError;
+  const footer = (
+    <div className="grid gap-3">
+      {checkoutReason ? (
+        <>
+          <Button size="lg" disabled className="w-full">
+            {de.ordering.cart.checkout}
+          </Button>
+          <p className="text-ember-dark text-center text-xs font-bold">
+            {checkoutReason}
+          </p>
+        </>
+      ) : (
+        <Link
+          href="/checkout"
+          onClick={() => setOpen(false)}
+          className={buttonClassName({ size: "lg", className: "w-full" })}
+        >
+          {de.ordering.cart.checkout}
+        </Link>
+      )}
+      <Button
+        variant="secondary"
+        className="w-full"
+        onClick={() => setOpen(false)}
+      >
+        {de.ordering.cart.continueShopping}
+      </Button>
+    </div>
+  );
 
   return (
     <>
@@ -68,173 +117,165 @@ export function CartDrawer({ className }: { className: string }) {
         type="button"
         className={className}
         aria-label={de.accessibility.cart}
+        aria-haspopup="dialog"
+        aria-expanded={open}
         onClick={() => setOpen(true)}
       >
         <CartIcon className="size-5" />
         <span className="sr-only" aria-live="polite">
           {quantity} {de.accessibility.cartCount}
         </span>
-        <span
-          aria-hidden="true"
-          className="bg-ember grid size-5 place-items-center rounded-full text-[0.65rem] font-black text-white"
-        >
-          {quantity > 99 ? "99+" : quantity}
-        </span>
-      </button>
-      {open && (
-        <div className="fixed inset-0 z-50">
-          <button
-            type="button"
-            aria-label={de.ordering.cart.close}
-            className="bg-charcoal/70 absolute inset-0"
-            onClick={() => setOpen(false)}
-          />
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={de.ordering.cart.title}
-            className="bg-cream absolute inset-y-0 right-0 flex w-full max-w-md flex-col p-5 shadow-2xl sm:p-7"
+        {quantity > 0 && (
+          <span
+            aria-hidden="true"
+            className="bg-ember grid size-5 place-items-center rounded-full text-[0.65rem] font-black text-white"
           >
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="font-display text-4xl">
-                {de.ordering.cart.title}
-              </h2>
-              <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-                {de.ordering.cart.close}
+            {quantity > 99 ? "99+" : quantity}
+          </span>
+        )}
+      </button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        closeLabel={de.ordering.cart.close}
+        title={de.ordering.cart.title}
+        variant="drawer"
+        footer={footer}
+      >
+        {!cart?.lines.length ? (
+          <div className="grid min-h-full place-content-center gap-5 text-center">
+            <p className="text-charcoal/60 font-bold">
+              {de.ordering.cart.empty}
+            </p>
+            <Link
+              href="/bestellen"
+              onClick={() => setOpen(false)}
+              className={buttonClassName({ variant: "primary" })}
+            >
+              {de.ordering.cart.backToMenu}
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-5">
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant={cart.type === "pickup" ? "primary" : "secondary"}
+                onClick={() => setCartType("pickup")}
+              >
+                {de.ordering.service.pickup}
+              </Button>
+              <Button
+                size="sm"
+                variant={cart.type === "delivery" ? "primary" : "secondary"}
+                onClick={() => setCartType("delivery")}
+              >
+                {de.ordering.service.delivery}
               </Button>
             </div>
-            {!cart?.lines.length ? (
-              <p className="text-charcoal/60 my-auto text-center font-bold">
-                {de.ordering.cart.empty}
-              </p>
-            ) : (
-              <>
-                <div className="mt-5 flex gap-2">
-                  <Button
-                    size="sm"
-                    variant={cart.type === "pickup" ? "primary" : "secondary"}
-                    onClick={() => setCartType("pickup")}
+            <div className="grid gap-4">
+              {cart.lines.map((line, index) => {
+                const priced = currentPreview?.lines[index];
+                return (
+                  <article
+                    key={line.lineId}
+                    className="rounded-2xl bg-white p-4"
                   >
-                    {de.ordering.service.pickup}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={cart.type === "delivery" ? "primary" : "secondary"}
-                    onClick={() => setCartType("delivery")}
-                  >
-                    {de.ordering.service.delivery}
-                  </Button>
-                </div>
-                <div className="mt-5 flex-1 space-y-4 overflow-y-auto">
-                  {cart.lines.map((line, index) => {
-                    const priced = preview?.lines[index];
-                    return (
-                      <article
-                        key={line.lineId}
-                        className="rounded-2xl bg-white p-4"
-                      >
-                        <div className="flex justify-between gap-3">
-                          <div>
-                            <h3 className="font-bold">
-                              {priced
-                                ? `${priced.itemNumber ? `${priced.itemNumber} · ` : ""}${priced.name}`
-                                : de.ordering.cart.loading}
-                            </h3>
-                            {priced?.options.length ? (
-                              <p className="text-charcoal/55 mt-1 text-xs">
-                                {priced.options
-                                  .map((option) => option.name)
-                                  .join(", ")}
-                              </p>
-                            ) : null}
-                            {line.note && (
-                              <p className="text-charcoal/55 mt-1 text-xs">
-                                {line.note}
-                              </p>
-                            )}
-                          </div>
-                          {priced && (
-                            <span className="text-ember shrink-0 font-bold">
-                              {formatEuro(
-                                priced.lineSubtotalCents +
-                                  priced.lineDepositCents,
-                              )}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-3 flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() =>
-                              updateCartLine(line.lineId, line.quantity - 1)
-                            }
-                          >
-                            −
-                          </Button>
-                          <span className="min-w-6 text-center font-bold">
-                            {line.quantity}
-                          </span>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() =>
-                              updateCartLine(line.lineId, line.quantity + 1)
-                            }
-                            disabled={line.quantity >= 20}
-                          >
-                            +
-                          </Button>
-                          <button
-                            className="text-ember ml-auto text-sm font-bold"
-                            onClick={() => updateCartLine(line.lineId, 0)}
-                          >
-                            {de.ordering.cart.remove}
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-                {error && (
-                  <p role="alert" className="text-ember mt-4 text-sm font-bold">
-                    {error}
-                  </p>
-                )}
-                {preview && (
-                  <dl className="mt-5 grid gap-2 border-t pt-4 text-sm">
-                    <div className="flex justify-between">
-                      <dt>{de.ordering.item.subtotal}</dt>
-                      <dd>{formatEuro(preview.subtotalCents)}</dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt>{de.ordering.item.deposit}</dt>
-                      <dd>{formatEuro(preview.depositCents)}</dd>
-                    </div>
-                    {cart.type === "delivery" && (
-                      <div className="flex justify-between">
-                        <dt>{de.ordering.cart.deliveryFee}</dt>
-                        <dd>{formatEuro(preview.deliveryFeeCents)}</dd>
+                    <div className="flex justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-bold">
+                          {priced
+                            ? `${priced.itemNumber ? `${priced.itemNumber} · ` : ""}${priced.name}`
+                            : de.ordering.cart.loading}
+                        </h3>
+                        {priced?.options.length ? (
+                          <p className="text-charcoal/55 mt-1 text-xs break-words">
+                            {priced.options
+                              .map((option) => option.name)
+                              .join(", ")}
+                          </p>
+                        ) : null}
+                        {line.note && (
+                          <p className="text-charcoal/55 mt-1 text-xs break-words">
+                            {line.note}
+                          </p>
+                        )}
                       </div>
-                    )}
-                    <div className="flex justify-between text-lg font-black">
-                      <dt>{de.ordering.cart.total}</dt>
-                      <dd>{formatEuro(preview.totalCents)}</dd>
+                      {priced && (
+                        <span className="text-ember shrink-0 font-bold">
+                          {formatEuro(
+                            priced.lineSubtotalCents + priced.lineDepositCents,
+                          )}
+                        </span>
+                      )}
                     </div>
-                  </dl>
-                )}
-                <Link
-                  href="/checkout"
-                  onClick={() => setOpen(false)}
-                  className="bg-ember mt-5 rounded-full px-5 py-3 text-center font-black text-white"
-                >
-                  {de.ordering.cart.checkout}
-                </Link>
-              </>
+                    <div className="mt-3 flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        aria-label={de.ordering.item.decrease}
+                        onClick={() =>
+                          updateCartLine(line.lineId, line.quantity - 1)
+                        }
+                      >
+                        −
+                      </Button>
+                      <span className="min-w-6 text-center font-bold">
+                        {line.quantity}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        aria-label={de.ordering.item.increase}
+                        onClick={() =>
+                          updateCartLine(line.lineId, line.quantity + 1)
+                        }
+                        disabled={line.quantity >= 20}
+                      >
+                        +
+                      </Button>
+                      <button
+                        type="button"
+                        className="text-ember ml-auto text-sm font-bold"
+                        onClick={() => updateCartLine(line.lineId, 0)}
+                      >
+                        {de.ordering.cart.remove}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            {currentError && (
+              <p role="alert" className="text-ember text-sm font-bold">
+                {currentError}
+              </p>
             )}
-          </aside>
-        </div>
-      )}
+            {currentPreview && (
+              <dl className="grid gap-2 border-t pt-4 text-sm">
+                <div className="flex justify-between">
+                  <dt>{de.ordering.item.subtotal}</dt>
+                  <dd>{formatEuro(currentPreview.subtotalCents)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>{de.ordering.item.deposit}</dt>
+                  <dd>{formatEuro(currentPreview.depositCents)}</dd>
+                </div>
+                {cart.type === "delivery" && (
+                  <div className="flex justify-between">
+                    <dt>{de.ordering.cart.deliveryFee}</dt>
+                    <dd>{formatEuro(currentPreview.deliveryFeeCents)}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between text-lg font-black">
+                  <dt>{de.ordering.cart.total}</dt>
+                  <dd>{formatEuro(currentPreview.totalCents)}</dd>
+                </div>
+              </dl>
+            )}
+          </div>
+        )}
+      </Dialog>
     </>
   );
 }

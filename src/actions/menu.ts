@@ -2,9 +2,11 @@
 
 import { z } from "zod";
 
+import { getOpeningStatus } from "@/lib/opening-hours";
 import { PricingError } from "@/lib/pricing/calculate-order";
 import { priceCartFromDatabase } from "@/lib/pricing/price-cart";
 import { cartRequestSchema } from "@/lib/pricing/schemas";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const itemPriceSchema = z.object({
   locationId: z.string().uuid(),
@@ -64,7 +66,24 @@ export async function previewCart(input: unknown) {
         lines: parsed.data.lines,
       },
     });
-    return { ok: true as const, ...price };
+    const admin = createAdminClient();
+    const { data: location } = await admin
+      .from("locations")
+      .select(
+        "accepts_orders,min_order_cents,location_opening_hours(id,weekday,open_time,close_time)",
+      )
+      .eq("id", parsed.data.locationId)
+      .maybeSingle();
+    const checkoutError = !location
+      ? ("invalid" as const)
+      : !location.accepts_orders
+        ? ("orders_paused" as const)
+        : !getOpeningStatus(location.location_opening_hours).isOpen
+          ? ("branch_closed" as const)
+          : price.subtotalCents < location.min_order_cents
+            ? ("minimum_order" as const)
+            : null;
+    return { ok: true as const, ...price, checkoutError };
   } catch (error) {
     return {
       ok: false as const,

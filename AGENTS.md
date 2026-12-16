@@ -47,6 +47,15 @@
 - Extras and dips are standalone menu items as well as add-on options where configured.
 - Show `item_number` before item names in the storefront and on kitchen tickets.
 
+## Overlays and drawers
+
+- Build dialogs, drawers, and sheets on the shared accessible `Dialog` component; do not create bespoke fixed overlays.
+- Render overlays in a portal above sticky navigation and cart UI, with an opaque design-token panel and a dim backdrop.
+- Lock background scrolling, trap focus, restore focus to the trigger, and support Escape, backdrop click, and a visible close button.
+- Size overlays with `100dvh`, keep long content internally scrollable, and keep footer actions visible with mobile safe-area padding.
+- Use a full-width sheet on phones and a right-side panel of roughly 28–32rem for drawers on larger screens.
+- Prevent horizontal overflow and respect `prefers-reduced-motion`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

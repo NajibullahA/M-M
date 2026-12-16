@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
 import { calculateMenuItemPrice } from "@/actions/menu";
+import { CartAddedToast } from "@/components/cart-added-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -101,6 +102,7 @@ export function MenuBrowser({
   const [note, setNote] = useState("");
   const [invalidGroups, setInvalidGroups] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [toastKey, setToastKey] = useState<number | null>(null);
   const [livePrice, setLivePrice] = useState<{
     key: string;
     subtotalCents: number;
@@ -237,7 +239,10 @@ export function MenuBrowser({
       },
       () => window.confirm(de.ordering.cart.switchLocationConfirm),
     );
-    if (added) setMessage(de.ordering.item.addedToCart);
+    if (added) {
+      setActiveItem(null);
+      setToastKey(Date.now());
+    }
   }
 
   return (
@@ -355,8 +360,23 @@ export function MenuBrowser({
           description={activeItem.description ?? undefined}
           closeLabel={de.ordering.item.close}
           onClose={() => setActiveItem(null)}
+          footer={
+            <Button
+              size="lg"
+              disabled={!activeItem.isAvailable || currentPrice === null}
+              onClick={addToCart}
+              className="w-full"
+            >
+              {de.ordering.item.addToCart} ·{" "}
+              {priceFailed
+                ? de.ordering.item.priceError
+                : currentPrice === null
+                  ? de.ordering.item.calculating
+                  : formatEuro(currentPrice.totalCents)}
+            </Button>
+          }
         >
-          <div className="grid max-h-[60vh] gap-6 overflow-y-auto pr-1">
+          <div className="grid gap-6">
             {visibleGroups(activeItem, selections).map((group) => (
               <fieldset key={group.id} className="grid gap-3">
                 <legend className="w-full">
@@ -489,21 +509,11 @@ export function MenuBrowser({
                 )}
               </dl>
             )}
-            <Button
-              size="lg"
-              disabled={!activeItem.isAvailable || currentPrice === null}
-              onClick={addToCart}
-              className="w-full"
-            >
-              {de.ordering.item.addToCart} ·{" "}
-              {priceFailed
-                ? de.ordering.item.priceError
-                : currentPrice === null
-                  ? de.ordering.item.calculating
-                  : formatEuro(currentPrice.totalCents)}
-            </Button>
           </div>
         </Dialog>
+      )}
+      {toastKey !== null && (
+        <CartAddedToast key={toastKey} onDismiss={() => setToastKey(null)} />
       )}
     </>
   );

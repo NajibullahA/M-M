@@ -592,7 +592,7 @@ export const de = {
       subtotal: "Zwischensumme",
       deposit: "Pfand",
       addToCart: "In den Warenkorb",
-      addedToCart: "Zum Warenkorb hinzugefügt.",
+      addedToCart: "Zum Warenkorb hinzugefügt",
       unavailable: "Dieser Artikel ist derzeit nicht verfügbar.",
     },
     cart: {
@@ -604,6 +604,15 @@ export const de = {
       deliveryFee: "Liefergebühr",
       total: "Gesamt (inkl. MwSt.)",
       checkout: "Zur Kasse",
+      continueShopping: "Weiter einkaufen",
+      backToMenu: "Zur Speisekarte",
+      goToCart: "Zum Warenkorb",
+      viewCart: "Warenkorb ansehen",
+      itemCount: "Artikel",
+      subtotalIncludingDeposit: "Zwischensumme inkl. Pfand",
+      loadingPrice: "wird berechnet …",
+      checking: "Der Warenkorb wird gerade geprüft …",
+      emptyCheckoutReason: "Lege zuerst einen Artikel in den Warenkorb.",
       switchLocationConfirm:
         "Dein Warenkorb gehört zu einer anderen Filiale. Warenkorb leeren und wechseln?",
       errors: {

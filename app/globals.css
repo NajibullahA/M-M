@@ -33,6 +33,25 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.overlay-panel {
+  /* Explicit opaque token prevents accidental alpha inheritance in overlays. */
+  background-color: var(--color-cream, #fff7e6);
+}
+
+.overlay-safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.mobile-cart-safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 47.999rem) {
+  body.cart-bar-visible main {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* The nested admin shell replaces the public chrome without duplicating root layouts. */
 body:has(.admin-shell) > header,
 body:has(.admin-shell) > footer {

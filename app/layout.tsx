@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { Footer } from "@/components/footer";
 import { AuthenticatedHeader, Header } from "@/components/header";
+import { MobileCartBar } from "@/components/mobile-cart-bar";
 import { siteConfig } from "@/config/site";
 import { getActiveLocations } from "@/lib/data/locations";
 import { de } from "@/messages/de";
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="de"
+      data-scroll-behavior="smooth"
       className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
@@ -110,6 +112,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <Suspense fallback={<Header />}>
           <AuthenticatedHeader />
+        </Suspense>
+        <Suspense fallback={null}>
+          <MobileCartBar />
         </Suspense>
         {children}
         <Footer />

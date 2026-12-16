@@ -11,6 +11,11 @@ const storedCartSchema = z.object({
 export type StoredCart = z.infer<typeof storedCartSchema>;
 const STORAGE_KEY = "mm-cart-v2";
 export const CART_UPDATED_EVENT = "mm-cart-updated";
+export const CART_OPEN_EVENT = "mm-cart-open";
+
+export function openCartDrawer() {
+  window.dispatchEvent(new Event(CART_OPEN_EVENT));
+}
 
 export function readCart(): StoredCart | null {
   try {
