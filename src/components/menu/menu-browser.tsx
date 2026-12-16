@@ -91,11 +91,9 @@ function initialSelections(item: PublicMenuItem) {
 export function MenuBrowser({
   categories,
   locationId,
-  canOrder,
 }: {
   categories: PublicMenuCategory[];
   locationId: string;
-  canOrder: boolean;
 }) {
   const [activeItem, setActiveItem] = useState<PublicMenuItem | null>(null);
   const [selections, setSelections] = useState<Record<string, string[]>>({});
@@ -493,9 +491,7 @@ export function MenuBrowser({
             )}
             <Button
               size="lg"
-              disabled={
-                !canOrder || !activeItem.isAvailable || currentPrice === null
-              }
+              disabled={!activeItem.isAvailable || currentPrice === null}
               onClick={addToCart}
               className="w-full"
             >

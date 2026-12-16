@@ -25,7 +25,9 @@ export async function calculateMenuItemPrice(
       locationId: parsed.data.locationId,
       input: {
         type: "pickup",
-        mode: parsed.data.strict ? "order" : "configuration",
+        // Adding to a cart validates the complete configuration but does not
+        // bypass createOrder's final opening-hours and pause checks.
+        mode: parsed.data.strict ? "preview" : "configuration",
         lines: [
           {
             itemId: parsed.data.itemId,
@@ -57,6 +59,7 @@ export async function previewCart(input: unknown) {
       locationId: parsed.data.locationId,
       input: {
         type: parsed.data.type,
+        mode: "preview",
         postalCode: parsed.data.postalCode,
         lines: parsed.data.lines,
       },

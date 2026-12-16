@@ -214,4 +214,42 @@ describe("calculateOrderPrice", () => {
       ),
     ).toBe("invalid_selection");
   });
+
+  it("prices a complete cart preview while keeping final order checks separate", () => {
+    const closed = {
+      ...catalog,
+      location: {
+        ...catalog.location,
+        acceptsOrders: false,
+        isOpen: false,
+        minOrderCents: 5000,
+      },
+    };
+    expect(
+      calculateOrderPrice(
+        {
+          type: "pickup",
+          mode: "preview",
+          lines: [line(["burger-only"])],
+        },
+        closed,
+      ).totalCents,
+    ).toBe(1000);
+    expect(
+      errorCode(() =>
+        calculateOrderPrice(
+          { type: "pickup", mode: "preview", lines: [line(["as-menu"])] },
+          closed,
+        ),
+      ),
+    ).toBe("invalid_selection");
+    expect(
+      errorCode(() =>
+        calculateOrderPrice(
+          { type: "pickup", lines: [line(["burger-only"])] },
+          closed,
+        ),
+      ),
+    ).toBe("orders_paused");
+  });
 });

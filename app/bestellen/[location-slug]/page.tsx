@@ -126,7 +126,6 @@ async function MenuContent({
           <MenuBrowser
             categories={menu.categories}
             locationId={menu.location.id}
-            canOrder={canOrder}
           />
         )}
       </div>

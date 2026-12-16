@@ -50,7 +50,7 @@ export type PricingInput = {
   type: "pickup" | "delivery";
   postalCode?: string;
   lines: PricingLineInput[];
-  mode?: "order" | "configuration" | "reorder";
+  mode?: "order" | "configuration" | "preview" | "reorder";
 };
 
 export class PricingError extends Error {
@@ -80,12 +80,14 @@ export function calculateOrderPrice(
     items: PricingItem[];
   },
 ) {
-  const strict = input.mode !== "configuration";
+  const enforceSelections = input.mode !== "configuration";
+  const enforceOperationalRules =
+    input.mode === undefined || input.mode === "order";
   const validateFulfillment = input.mode !== "reorder";
   if (input.lines.length === 0) throw new PricingError("empty_cart");
-  if (strict && input.mode !== "reorder" && !catalog.location.acceptsOrders)
+  if (enforceOperationalRules && !catalog.location.acceptsOrders)
     throw new PricingError("orders_paused");
-  if (strict && input.mode !== "reorder" && !catalog.location.isOpen)
+  if (enforceOperationalRules && !catalog.location.isOpen)
     throw new PricingError("branch_closed");
   if (
     validateFulfillment &&
@@ -153,7 +155,8 @@ export function calculateOrderPrice(
       if (!isVisible && count > 0) throw new PricingError("invalid_selection");
       if (
         isVisible &&
-        (count > group.maxSelect || (strict && count < group.minSelect))
+        (count > group.maxSelect ||
+          (enforceSelections && count < group.minSelect))
       )
         throw new PricingError("invalid_selection");
     }
@@ -196,7 +199,7 @@ export function calculateOrderPrice(
     0,
   );
   const minimumCents = zone?.minOrderCents ?? catalog.location.minOrderCents;
-  if (strict && input.mode !== "reorder" && subtotalCents < minimumCents)
+  if (enforceOperationalRules && subtotalCents < minimumCents)
     throw new PricingError("minimum_order", minimumCents);
   const deliveryFeeCents =
     input.type === "delivery" ? catalog.location.deliveryFeeCents : 0;
