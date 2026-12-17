@@ -125,3 +125,15 @@ reports. DNS verification may take some time after the records are published.
 Resend references: [domain setup](https://resend.com/docs/dashboard/domains/introduction),
 [idempotency keys](https://resend.com/changelog/idempotency-keys), and
 [DMARC guidance](https://resend.com/guides/email/deliverability/why-emails-go-to-spam).
+
+## Restaurant setup for new-order alerts
+
+Use one dedicated tablet or phone with the live order board open. Tap **Ton aus - hier
+tippen**, set the alert volume, keep the device volume up, and turn silent mode off.
+When supported, the board requests a screen wake lock while sound is active.
+
+Mobile browsers cannot reliably play audio while a phone is locked, the browser
+is suspended, or the board is in a background tab. Keep the board visible and
+the device connected to power during service. The optional internal new-order
+email sent to the location email address is the backup notification channel; it
+does not replace the open live board.

@@ -36,8 +36,10 @@ const transitionSchema = z
 
 export type OrderActionResult = {
   ok: boolean;
-  error?: "invalid" | "forbidden" | "transition" | "failed";
+  error?: "invalid" | "forbidden" | "transition" | "expired" | "failed";
 };
+
+const undoSchema = z.object({ orderId: z.string().uuid() });
 
 export async function transitionOrderAction(
   input: unknown,
@@ -89,5 +91,65 @@ export async function transitionOrderAction(
   ) {
     scheduleOrderEmails(order.id);
   }
+  return { ok: true };
+}
+
+export async function undoCompletedOrderAction(
+  input: unknown,
+): Promise<OrderActionResult> {
+  const parsed = undoSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const currentUser = await requireAdmin();
+  const admin = createAdminClient();
+  const { data: order, error: loadError } = await admin
+    .from("orders")
+    .select(
+      "id,location_id,status,type,order_status_history(status,changed_at)",
+    )
+    .eq("id", parsed.data.orderId)
+    .maybeSingle();
+  if (loadError || !order) return { ok: false, error: "failed" };
+  if (
+    !canAccessBranch(
+      currentUser.role,
+      currentUser.accessibleLocationIds,
+      order.location_id,
+    )
+  ) {
+    return { ok: false, error: "forbidden" };
+  }
+  if (order.status !== "completed") return { ok: false, error: "transition" };
+  const history = [...order.order_status_history].sort((left, right) =>
+    right.changed_at.localeCompare(left.changed_at),
+  );
+  const completed = history.find((entry) => entry.status === "completed");
+  const previous = history.find(
+    (entry) => completed && entry.changed_at < completed.changed_at,
+  );
+  if (
+    !completed ||
+    !previous ||
+    Date.now() - new Date(completed.changed_at).getTime() > 5 * 60_000
+  ) {
+    return { ok: false, error: "expired" };
+  }
+  const expected = order.type === "delivery" ? "out_for_delivery" : "ready";
+  if (previous.status !== expected) return { ok: false, error: "transition" };
+  const { data: updated, error } = await admin
+    .from("orders")
+    .update({
+      status: expected,
+      status_changed_by: currentUser.user.id,
+      cancellation_reason: null,
+    })
+    .eq("id", order.id)
+    .eq("status", "completed")
+    .select("id")
+    .maybeSingle();
+  if (error || !updated) return { ok: false, error: "transition" };
+  revalidatePath("/admin");
+  revalidatePath("/admin/bestellungen/verlauf");
+  revalidatePath("/admin/umsatz");
+  revalidatePath(`/order/${order.id}`);
   return { ok: true };
 }

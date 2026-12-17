@@ -26,7 +26,7 @@ function RemoveManagerForm({ userId }: { userId: string }) {
           event.preventDefault();
       }}
     >
-      <Button type="submit" variant="ghost" className="text-ember">
+      <Button type="submit" variant="danger">
         {de.admin.staff.remove}
       </Button>
     </form>

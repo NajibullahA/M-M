@@ -38,6 +38,7 @@ async function OrdersContent({
         orders={orders}
         locationId={allBranches ? null : selection}
         showBranch={allBranches && locations.length > 1}
+        historyHref={`/admin/bestellungen/verlauf?branch=${selection}`}
       />
     </>
   );

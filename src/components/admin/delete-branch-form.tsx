@@ -13,7 +13,7 @@ export function DeleteBranchForm({ branchId }: { branchId: string }) {
           event.preventDefault();
       }}
     >
-      <Button type="submit" variant="ghost" className="text-ember">
+      <Button type="submit" variant="danger">
         {de.admin.locations.delete}
       </Button>
     </form>

@@ -13,7 +13,7 @@ export function DeleteItemForm({ itemId }: { itemId: string }) {
           event.preventDefault();
       }}
     >
-      <Button type="submit" variant="ghost" className="text-ember">
+      <Button type="submit" variant="danger">
         {de.admin.menu.item.delete}
       </Button>
     </form>

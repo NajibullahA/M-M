@@ -25,6 +25,23 @@ const viewports = [
 let oneItemCart = "";
 let longCart = "";
 
+function contrastRatio(foreground: string, background: string) {
+  const rgb = (color: string) =>
+    (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+  const luminance = (color: string) => {
+    const [red, green, blue] = rgb(color).map((channel) => {
+      const value = channel / 255;
+      return value <= 0.04045
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const first = luminance(foreground);
+  const second = luminance(background);
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}
+
 async function buildCartFixtures(browser: Browser) {
   const page = await browser.newPage({
     viewport: { width: 1024, height: 768 },
@@ -132,7 +149,21 @@ test("successful add closes the item dialog and shows one pausable toast", async
   await expect(
     toast.getByRole("button", { name: "Zum Warenkorb" }),
   ).toBeVisible();
-  await expect(toast.getByRole("link", { name: "Zur Kasse" })).toBeVisible();
+  const checkout = toast.getByRole("link", { name: "Zur Kasse" });
+  await expect(checkout).toBeVisible();
+  for (const control of [
+    toast.getByRole("button", { name: "Zum Warenkorb" }),
+    checkout,
+  ]) {
+    const colors = await control.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { foreground: style.color, background: style.backgroundColor };
+    });
+    expect(
+      contrastRatio(colors.foreground, colors.background),
+      `${colors.foreground} on ${colors.background}`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
   await toast.hover();
   await page.clock.fastForward(7000);
   await expect(toast).toBeVisible();

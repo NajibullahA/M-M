@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { transitionOrderAction } from "@/actions/admin-orders";
+import {
+  transitionOrderAction,
+  undoCompletedOrderAction,
+} from "@/actions/admin-orders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -53,9 +56,18 @@ export function OrderCard({
       });
       if (!result.ok) setError(true);
       else {
+        if (status === "accepted") onAcknowledge();
         setCancelOpen(false);
         setReason("");
       }
+    });
+  };
+
+  const undoCompletion = () => {
+    setError(false);
+    startTransition(async () => {
+      const result = await undoCompletedOrderAction({ orderId: order.id });
+      if (!result.ok) setError(true);
     });
   };
 
@@ -84,15 +96,23 @@ export function OrderCard({
         <span className="font-bold">{order.customer.name ?? "–"}</span>
         <span className="font-black">{formatEuro(order.totalCents)}</span>
       </div>
-      {highlighted && (
-        <Button size="sm" className="mt-3 w-full" onClick={onAcknowledge}>
-          {de.admin.orders.acknowledge}
+      {highlighted && next === "accepted" && (
+        <Button
+          size="sm"
+          className="mt-3 w-full"
+          disabled={pending}
+          onClick={() => transition("accepted")}
+        >
+          {de.admin.orders.acceptOrder}
         </Button>
       )}
       <button
         type="button"
         className="focus-visible:outline-ember mt-3 w-full rounded-lg py-2 text-left text-sm font-black underline underline-offset-4 focus-visible:outline-2"
-        onClick={() => setExpanded((value) => !value)}
+        onClick={() => {
+          setExpanded((value) => !value);
+          if (highlighted) onAcknowledge();
+        }}
         aria-expanded={expanded}
       >
         {de.admin.orders.details}
@@ -205,9 +225,18 @@ export function OrderCard({
         </div>
       )}
       <div className="mt-4 grid gap-2">
-        {next && nextLabel && (
+        {next && nextLabel && !(highlighted && next === "accepted") && (
           <Button disabled={pending} onClick={() => transition(next)}>
             {nextLabel}
+          </Button>
+        )}
+        {order.status === "completed" && order.canUndoCompleted && (
+          <Button
+            variant="secondary"
+            disabled={pending}
+            onClick={undoCompletion}
+          >
+            {de.admin.orders.undo}
           </Button>
         )}
         {order.status !== "completed" && order.status !== "cancelled" && (

@@ -13,8 +13,12 @@ export const metadata: Metadata = { title: de.admin.revenue.title };
 
 type RevenueOrder = Awaited<ReturnType<typeof getRevenueOrders>>[number];
 
-function sum(orders: RevenueOrder[]) {
+function sumAll(orders: RevenueOrder[]) {
   return orders.reduce((total, order) => total + order.totalCents, 0);
+}
+
+function paidOrders(orders: RevenueOrder[]) {
+  return orders.filter((order) => order.paymentStatus === "paid");
 }
 
 function averageCents(total: number, count: number) {
@@ -25,14 +29,16 @@ function averageCents(total: number, count: number) {
 }
 
 function Metric({ title, orders }: { title: string; orders: RevenueOrder[] }) {
-  const total = sum(orders);
+  const revenueOrders = paidOrders(orders);
+  const total = sumAll(revenueOrders);
   return (
     <Card className="p-5">
       <p className="text-charcoal/55 text-sm font-bold">{title}</p>
       <p className="font-display mt-2 text-4xl">{formatEuro(total)}</p>
       <p className="text-charcoal/60 mt-2 text-sm">
-        {orders.length} {de.admin.revenue.orders} · {de.admin.revenue.average}:{" "}
-        {formatEuro(averageCents(total, orders.length))}
+        {revenueOrders.length} {de.admin.revenue.orders} ·{" "}
+        {de.admin.revenue.average}:{" "}
+        {formatEuro(averageCents(total, revenueOrders.length))}
       </p>
     </Card>
   );
@@ -76,8 +82,10 @@ async function RevenueContent({
         timeZone: "Europe/Berlin",
         weekday: "short",
       }).format(date),
-      value: sum(
-        orders.filter((order) => berlinDateKey(order.createdAt) === key),
+      value: sumAll(
+        paidOrders(
+          orders.filter((order) => berlinDateKey(order.createdAt) === key),
+        ),
       ),
     };
   });
@@ -98,7 +106,9 @@ async function RevenueContent({
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="p-5">
           <p className="font-bold">{de.admin.revenue.paid}</p>
-          <p className="font-display mt-2 text-4xl">{formatEuro(sum(paid))}</p>
+          <p className="font-display mt-2 text-4xl">
+            {formatEuro(sumAll(paid))}
+          </p>
           <p>
             {paid.length} {de.admin.revenue.orders}
           </p>
@@ -106,7 +116,7 @@ async function RevenueContent({
         <Card className="p-5">
           <p className="font-bold">{de.admin.revenue.unpaid}</p>
           <p className="font-display mt-2 text-4xl">
-            {formatEuro(sum(unpaid))}
+            {formatEuro(sumAll(unpaid))}
           </p>
           <p>
             {unpaid.length} {de.admin.revenue.orders}
@@ -156,7 +166,9 @@ async function RevenueContent({
                 <span className="font-bold">{location.name}</span>
                 <span>
                   {branchOrders.length} {de.admin.revenue.orders} ·{" "}
-                  <strong>{formatEuro(sum(branchOrders))}</strong>
+                  <strong>
+                    {formatEuro(sumAll(paidOrders(branchOrders)))}
+                  </strong>
                 </span>
               </div>
             ))}

@@ -6,6 +6,7 @@ import {
   parseOrderOptions,
   type OrderOptionSnapshot,
 } from "@/lib/orders/snapshots";
+import { berlinDayUtcRange } from "@/lib/date-time";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Enums, Tables } from "@/types/database.types";
 
@@ -29,6 +30,8 @@ export type AdminOrder = {
   deliveryFeeCents: number;
   totalCents: number;
   cancellationReason: string | null;
+  terminalAt: string | null;
+  canUndoCompleted: boolean;
   items: Array<{
     id: string;
     itemNumber: string | null;
@@ -137,6 +140,12 @@ async function mapOrders(rows: OrderRow[]): Promise<AdminOrder[]> {
     ]
       .filter(Boolean)
       .join(", ");
+    const terminalEntry = [...row.order_status_history]
+      .sort((a, b) => b.changed_at.localeCompare(a.changed_at))
+      .find((entry) => entry.status === row.status);
+    const terminalAt = ["completed", "cancelled"].includes(row.status)
+      ? (terminalEntry?.changed_at ?? null)
+      : null;
     return {
       id: row.id,
       orderNumber: row.order_number,
@@ -159,6 +168,11 @@ async function mapOrders(rows: OrderRow[]): Promise<AdminOrder[]> {
       deliveryFeeCents: row.delivery_fee_cents,
       totalCents: row.total_cents,
       cancellationReason: row.cancellation_reason,
+      terminalAt,
+      canUndoCompleted:
+        row.status === "completed" &&
+        terminalAt !== null &&
+        Date.now() - new Date(terminalAt).getTime() <= 5 * 60_000,
       items: [...row.order_items]
         .sort((a, b) => a.created_at?.localeCompare(b.created_at ?? "") ?? 0)
         .map((item) => ({
@@ -185,6 +199,7 @@ async function mapOrders(rows: OrderRow[]): Promise<AdminOrder[]> {
 
 export async function getLiveAdminOrders(locationIds: string[] | null) {
   const admin = createAdminClient();
+  const today = berlinDayUtcRange();
   let activeQuery = admin
     .from("orders")
     .select(orderSelect)
@@ -196,24 +211,63 @@ export async function getLiveAdminOrders(locationIds: string[] | null) {
       "ready",
       "out_for_delivery",
     ]);
-  let completedQuery = admin
-    .from("orders")
-    .select(orderSelect)
-    .eq("status", "completed");
+  let terminalEventsQuery = admin
+    .from("order_status_history")
+    .select("order_id,status,changed_at,orders!inner(location_id,status)")
+    .in("status", ["completed", "cancelled"])
+    .in("orders.status", ["completed", "cancelled"])
+    .gte("changed_at", today.start)
+    .lt("changed_at", today.end)
+    .order("changed_at", { ascending: false })
+    .limit(200);
   if (locationIds) {
     activeQuery = activeQuery.in("location_id", locationIds);
-    completedQuery = completedQuery.in("location_id", locationIds);
+    terminalEventsQuery = terminalEventsQuery.in(
+      "orders.location_id",
+      locationIds,
+    );
   }
-  const [activeResult, completedResult] = await Promise.all([
+  const [activeResult, terminalEventsResult] = await Promise.all([
     activeQuery.order("created_at", { ascending: false }).limit(250),
-    completedQuery.order("created_at", { ascending: false }).limit(50),
+    terminalEventsQuery,
   ]);
-  if (activeResult.error || completedResult.error)
+  if (activeResult.error || terminalEventsResult.error)
     throw new Error("Bestellungen konnten nicht geladen werden.");
-  return mapOrders([
+  const terminalOrderIds = [
+    ...new Set(
+      (terminalEventsResult.data ?? []).map((entry) => entry.order_id),
+    ),
+  ];
+  let terminalRows: OrderRow[] = [];
+  if (terminalOrderIds.length > 0) {
+    let terminalQuery = admin
+      .from("orders")
+      .select(orderSelect)
+      .in("id", terminalOrderIds)
+      .in("status", ["completed", "cancelled"]);
+    if (locationIds)
+      terminalQuery = terminalQuery.in("location_id", locationIds);
+    const terminalResult = await terminalQuery;
+    if (terminalResult.error)
+      throw new Error(
+        "Abgeschlossene Bestellungen konnten nicht geladen werden.",
+      );
+    terminalRows = terminalResult.data ?? [];
+  }
+  const mapped = await mapOrders([
     ...(activeResult.data ?? []),
-    ...(completedResult.data ?? []),
+    ...terminalRows,
   ]);
+  const active = mapped.filter(
+    (order) => !["completed", "cancelled"].includes(order.status),
+  );
+  const terminal = mapped
+    .filter((order) => ["completed", "cancelled"].includes(order.status))
+    .sort((left, right) =>
+      (right.terminalAt ?? "").localeCompare(left.terminalAt ?? ""),
+    )
+    .slice(0, 20);
+  return [...active, ...terminal];
 }
 
 export async function getAdminOrderById(id: string) {

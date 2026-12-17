@@ -49,13 +49,7 @@ export function CartAddedToast({ onDismiss }: { onDismiss: () => void }) {
         >
           {de.ordering.cart.goToCart}
         </Button>
-        <Link
-          href="/checkout"
-          className={buttonClassName({
-            size: "sm",
-            className: "text-charcoal hover:bg-cream bg-white shadow-none",
-          })}
-        >
+        <Link href="/checkout" className={buttonClassName({ size: "sm" })}>
           {de.ordering.cart.checkout}
         </Link>
       </div>

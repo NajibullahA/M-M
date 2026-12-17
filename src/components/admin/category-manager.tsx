@@ -364,12 +364,7 @@ export function CategoryManager({
                       </option>
                     ))}
                 </select>
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  className="text-ember"
-                  disabled={pending}
-                >
+                <Button type="submit" variant="danger" disabled={pending}>
                   {de.admin.menu.deleteCategory}
                 </Button>
               </form>

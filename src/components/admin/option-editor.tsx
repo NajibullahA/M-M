@@ -211,8 +211,7 @@ export function OptionEditor({
             <Button
               type="button"
               size="sm"
-              variant="ghost"
-              className="text-ember"
+              variant="danger"
               disabled={pending}
               onClick={() => run(() => deleteOptionAction(option.id))}
             >
@@ -307,8 +306,8 @@ export function OptionEditor({
             </details>
             <Button
               type="button"
-              variant="ghost"
-              className="text-ember mt-4"
+              variant="danger"
+              className="mt-4"
               disabled={pending}
               onClick={() => {
                 if (window.confirm(de.admin.menu.groups.deleteConfirm))
