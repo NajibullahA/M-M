@@ -5,7 +5,11 @@ import { z } from "zod";
 
 import { requireLocationAccess } from "@/lib/admin/context";
 import { parseEuroCents } from "@/lib/admin/money";
-import type { MenuActionResult } from "@/lib/admin/menu-schema";
+import {
+  optionGroupInputSchema,
+  optionInputSchema,
+  type MenuActionResult,
+} from "@/lib/admin/menu-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { de } from "@/messages/de";
 
@@ -51,17 +55,7 @@ async function groupAccess(groupId: string) {
 export async function saveOptionGroupAction(
   input: unknown,
 ): Promise<MenuActionResult> {
-  const parsed = z
-    .object({
-      itemId: idSchema,
-      groupId: idSchema.nullable(),
-      name: z.string().trim().min(1).max(120),
-      minSelect: z.number().int().min(0).max(100),
-      maxSelect: z.number().int().min(1).max(100),
-      requiredIfOptionId: idSchema.nullable(),
-    })
-    .refine((value) => value.minSelect <= value.maxSelect)
-    .safeParse(input);
+  const parsed = optionGroupInputSchema.safeParse(input);
   if (!parsed.success)
     return { ok: false, message: de.admin.menu.errors.invalid };
   const item = await itemAccess(parsed.data.itemId);
@@ -137,23 +131,18 @@ export async function deleteOptionGroupAction(
 export async function saveOptionAction(
   input: unknown,
 ): Promise<MenuActionResult> {
-  const raw = z
-    .object({
-      groupId: idSchema,
-      optionId: idSchema.nullable(),
-      name: z.string().trim().min(1).max(120),
-      price: z.string().max(30),
-      deposit: z.string().max(30),
-      isAvailable: z.boolean(),
-      isDefault: z.boolean(),
-    })
-    .safeParse(input);
+  const raw = optionInputSchema.safeParse(input);
   if (!raw.success) return { ok: false, message: de.admin.menu.errors.invalid };
   const group = await groupAccess(raw.data.groupId);
   if (!group) return { ok: false, message: de.admin.menu.errors.forbidden };
   const price = parseEuroCents(raw.data.price);
   const deposit = parseEuroCents(raw.data.deposit);
-  if (price === null || deposit === null)
+  if (
+    price === null ||
+    deposit === null ||
+    price > 100_000_000 ||
+    deposit > 100_000_000
+  )
     return { ok: false, message: de.admin.menu.errors.invalidPrice };
   const admin = createAdminClient();
   const row = {

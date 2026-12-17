@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { clearCart, readCart, setCartType, type StoredCart } from "@/lib/cart";
 import { formatEuro } from "@/lib/money";
 import { formatPhone, phoneHref } from "@/lib/phone";
+import { checkoutDetailsSchema } from "@/lib/orders/schemas";
 import { de } from "@/messages/de";
 
 type CheckoutLocation = {
@@ -36,6 +37,7 @@ export function CheckoutForm({
   > | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const location = useMemo(
     () => locations.find((entry) => entry.id === cart?.locationId),
@@ -66,20 +68,39 @@ export function CheckoutForm({
 
   async function submit(formData: FormData) {
     if (!cart) return;
-    setPending(true);
-    setError(null);
-    const result = await createOrder({
-      ...cart,
+    const details = {
+      type: cart.type,
       guestName: String(formData.get("name") ?? ""),
       guestEmail: String(formData.get("email") ?? ""),
       guestPhone: String(formData.get("phone") ?? ""),
       deliveryAddressLine1: String(formData.get("address1") ?? ""),
       deliveryAddressLine2: String(formData.get("address2") ?? ""),
-      deliveryCity: String(formData.get("city") ?? ""),
       postalCode: String(formData.get("postalCode") ?? ""),
+      deliveryCity: String(formData.get("city") ?? ""),
       requestedTime: String(formData.get("requestedTime") ?? "") || null,
       notes: String(formData.get("notes") ?? ""),
       legalAccepted: formData.get("legal") === "on",
+    };
+    const validated = checkoutDetailsSchema.safeParse(details);
+    if (!validated.success) {
+      const nextErrors = validated.error.flatten().fieldErrors;
+      setFieldErrors(nextErrors);
+      const first = Object.keys(nextErrors)[0];
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLElement>(
+            `[name="${first === "guestName" ? "name" : first === "guestEmail" ? "email" : first === "guestPhone" ? "phone" : first === "deliveryAddressLine1" ? "address1" : first === "deliveryCity" ? "city" : first === "legalAccepted" ? "legal" : first}"]`,
+          )
+          ?.focus(),
+      );
+      return;
+    }
+    setFieldErrors({});
+    setPending(true);
+    setError(null);
+    const result = await createOrder({
+      ...cart,
+      ...validated.data,
       idempotencyKey,
     });
     setPending(false);
@@ -108,7 +129,11 @@ export function CheckoutForm({
     );
 
   return (
-    <form action={submit} className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+    <form
+      action={submit}
+      noValidate
+      className="grid gap-8 lg:grid-cols-[1fr_22rem]"
+    >
       <div className="grid gap-7">
         <section className="rounded-3xl bg-white p-6 sm:p-8">
           <h2 className="font-display text-3xl">
@@ -131,6 +156,7 @@ export function CheckoutForm({
               label={de.ordering.checkout.name}
               defaultValue={user?.name}
               required
+              error={fieldErrors.guestName?.[0]}
             />
             <Input
               name="email"
@@ -138,6 +164,8 @@ export function CheckoutForm({
               label={de.ordering.checkout.email}
               defaultValue={user?.email}
               required
+              autoComplete="email"
+              error={fieldErrors.guestEmail?.[0]}
             />
             <Input
               name="phone"
@@ -145,6 +173,9 @@ export function CheckoutForm({
               label={de.ordering.checkout.phone}
               defaultValue={user?.phone}
               required
+              inputMode="tel"
+              autoComplete="tel"
+              error={fieldErrors.guestPhone?.[0]}
             />
           </div>
         </section>
@@ -182,18 +213,25 @@ export function CheckoutForm({
                 name="address1"
                 label={de.ordering.checkout.address1}
                 required
+                autoComplete="street-address"
+                error={fieldErrors.deliveryAddressLine1?.[0]}
               />
               <Input name="address2" label={de.ordering.checkout.address2} />
               <Input
                 name="postalCode"
                 label={de.ordering.checkout.postalCode}
                 required
+                inputMode="numeric"
+                autoComplete="postal-code"
+                error={fieldErrors.postalCode?.[0]}
               />
               <Input
                 name="city"
                 label={de.ordering.checkout.city}
                 defaultValue="Dortmund"
                 required
+                autoComplete="address-level2"
+                error={fieldErrors.deliveryCity?.[0]}
               />
               {location.phone && (
                 <p className="text-sm sm:col-span-2">
@@ -229,12 +267,35 @@ export function CheckoutForm({
             {de.ordering.checkout.notes}
             <textarea
               name="notes"
-              maxLength={1000}
+              maxLength={300}
+              aria-invalid={Boolean(fieldErrors.notes?.[0])}
+              aria-describedby={
+                fieldErrors.notes?.[0] ? "checkout-notes-error" : undefined
+              }
               className="border-charcoal/20 min-h-28 rounded-xl border-2 p-3"
             />
+            {fieldErrors.notes?.[0] && (
+              <span
+                id="checkout-notes-error"
+                className="text-ember-dark text-sm"
+              >
+                {fieldErrors.notes[0]}
+              </span>
+            )}
           </label>
           <label className="mt-5 flex items-start gap-3 text-sm">
-            <input name="legal" type="checkbox" required className="mt-1" />
+            <input
+              name="legal"
+              type="checkbox"
+              required
+              className="mt-1"
+              aria-invalid={Boolean(fieldErrors.legalAccepted?.[0])}
+              aria-describedby={
+                fieldErrors.legalAccepted?.[0]
+                  ? "checkout-legal-error"
+                  : undefined
+              }
+            />
             <span>
               {de.ordering.checkout.legalPrefix}{" "}
               <Link className="underline" href="/agb">
@@ -247,6 +308,15 @@ export function CheckoutForm({
               .
             </span>
           </label>
+          {fieldErrors.legalAccepted?.[0] && (
+            <p
+              id="checkout-legal-error"
+              className="text-ember-dark mt-2 text-sm"
+              role="alert"
+            >
+              {fieldErrors.legalAccepted[0]}
+            </p>
+          )}
         </section>
       </div>
       <aside className="h-fit rounded-3xl bg-white p-6 lg:sticky lg:top-24">

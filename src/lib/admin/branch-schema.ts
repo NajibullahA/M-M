@@ -1,5 +1,16 @@
 import { z } from "zod";
 
+import {
+  centsValueSchema,
+  cityValueSchema,
+  emailValueSchema,
+  freeTextSchema,
+  optionalPhoneValueSchema,
+  postalCodeValueSchema,
+  slugValueSchema,
+  streetValueSchema,
+} from "@/lib/validation";
+
 const nullableText = z
   .string()
   .trim()
@@ -14,31 +25,26 @@ export const openingRangeSchema = z.object({
 
 export const branchFormSchema = z
   .object({
-    name: z.string().trim().min(2).max(120),
-    slug: z
-      .string()
-      .trim()
-      .min(2)
-      .max(80)
-      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-    addressLine1: z.string().trim().min(3).max(160),
+    name: freeTextSchema(80).pipe(z.string().min(2)),
+    slug: slugValueSchema,
+    addressLine1: streetValueSchema,
     addressLine2: nullableText,
-    postalCode: z.string().trim().min(3).max(12),
-    city: z.string().trim().min(2).max(120),
-    phone: nullableText,
+    postalCode: postalCodeValueSchema,
+    city: cityValueSchema,
+    phone: optionalPhoneValueSchema,
     email: z
-      .union([z.literal(""), z.string().trim().email().max(254)])
+      .union([z.literal(""), emailValueSchema])
       .transform((value) => value || null),
     halal: z.boolean(),
     isActive: z.boolean(),
     pickupEnabled: z.boolean(),
     deliveryEnabled: z.boolean(),
-    deliveryFeeCents: z.number().int().min(0).max(1_000_000),
-    minOrderCents: z.number().int().min(0).max(10_000_000),
+    deliveryFeeCents: centsValueSchema,
+    minOrderCents: centsValueSchema,
     estimatedPrepMinutes: z.number().int().min(1).max(1440),
     paused: z.boolean(),
     openingHours: z.array(openingRangeSchema).max(70),
-    postalCodes: z.array(z.string().trim().min(1).max(12)).max(500),
+    postalCodes: z.array(postalCodeValueSchema).max(500),
     copyFromLocationId: z.string().uuid().nullable(),
   })
   .superRefine((value, context) => {

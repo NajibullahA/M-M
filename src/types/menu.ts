@@ -19,6 +19,7 @@ export type PublicLocation = {
   pickupEnabled: boolean;
   deliveryEnabled: boolean;
   deliveryFeeCents: number;
+  minOrderCents: number;
   openingHours: OpeningRange[];
 };
 

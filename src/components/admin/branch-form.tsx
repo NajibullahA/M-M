@@ -12,9 +12,11 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   initialAdminActionState,
+  parseBranchFormData,
   type BranchEditorValue,
 } from "@/lib/admin/branch-schema";
 import { de } from "@/messages/de";
+import { formatPhone } from "@/lib/phone";
 
 const weekdays = [1, 2, 3, 4, 5, 6, 0] as const;
 
@@ -62,9 +64,29 @@ export function BranchForm({
     initialAdminActionState,
   );
   const [hours, setHours] = useState(value.openingHours);
+  const [clientErrors, setClientErrors] = useState<Record<string, string[]>>(
+    {},
+  );
+  const errorFor = (field: string) =>
+    fieldError(clientErrors, field) ?? fieldError(state.fieldErrors, field);
 
   return (
-    <form action={formAction} className="grid gap-6">
+    <form
+      action={formAction}
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        const parsed = parseBranchFormData(new FormData(event.currentTarget));
+        if (parsed.success) return setClientErrors({});
+        event.preventDefault();
+        const next = parsed.error.flatten().fieldErrors;
+        setClientErrors(next);
+        const first = Object.keys(next)[0];
+        event.currentTarget
+          .querySelector<HTMLElement>(`[name="${first}"]`)
+          ?.focus();
+      }}
+    >
       <input type="hidden" name="openingHours" value={JSON.stringify(hours)} />
       {state.message && (
         <p
@@ -83,7 +105,7 @@ export function BranchForm({
             label={de.admin.locations.name}
             defaultValue={value.name}
             required
-            error={fieldError(state.fieldErrors, "name")}
+            error={errorFor("name")}
           />
           <Input
             name="slug"
@@ -91,42 +113,52 @@ export function BranchForm({
             defaultValue={value.slug}
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
             required
-            error={fieldError(state.fieldErrors, "slug")}
+            error={errorFor("slug")}
           />
           <Input
             name="addressLine1"
             label={de.admin.locations.addressLine1}
             defaultValue={value.addressLine1}
             required
+            error={errorFor("addressLine1")}
           />
           <Input
             name="addressLine2"
             label={de.admin.locations.addressLine2}
             defaultValue={value.addressLine2 ?? ""}
+            error={errorFor("addressLine2")}
           />
           <Input
             name="postalCode"
+            inputMode="numeric"
+            pattern="[0-9]{5}"
             label={de.admin.locations.postalCode}
             defaultValue={value.postalCode}
             required
+            error={errorFor("postalCode")}
           />
           <Input
             name="city"
             label={de.admin.locations.city}
             defaultValue={value.city}
             required
+            error={errorFor("city")}
           />
           <Input
             name="phone"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             label={de.admin.locations.phone}
-            defaultValue={value.phone ?? ""}
+            defaultValue={value.phone ? formatPhone(value.phone) : ""}
+            error={errorFor("phone")}
           />
           <Input
             name="email"
             type="email"
             label={de.admin.locations.email}
             defaultValue={value.email ?? ""}
+            error={errorFor("email")}
           />
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -171,6 +203,7 @@ export function BranchForm({
             label={de.admin.locations.deliveryFee}
             defaultValue={value.deliveryFeeCents}
             required
+            error={errorFor("deliveryFeeCents")}
           />
           <Input
             name="minOrderCents"
@@ -180,6 +213,7 @@ export function BranchForm({
             label={de.admin.locations.minimumOrder}
             defaultValue={value.minOrderCents}
             required
+            error={errorFor("minOrderCents")}
           />
           <Input
             name="estimatedPrepMinutes"
@@ -189,6 +223,7 @@ export function BranchForm({
             label={de.admin.locations.prepMinutes}
             defaultValue={value.estimatedPrepMinutes}
             required
+            error={errorFor("estimatedPrepMinutes")}
           />
         </div>
       </Card>
@@ -287,7 +322,19 @@ export function BranchForm({
             name="postalCodes"
             defaultValue={value.postalCodes.join("\n")}
             className="border-charcoal/20 min-h-36 rounded-xl border-2 bg-white p-4 font-mono"
+            aria-invalid={Boolean(errorFor("postalCodes"))}
+            aria-describedby={
+              errorFor("postalCodes") ? "postal-codes-error" : undefined
+            }
           />
+          {errorFor("postalCodes") && (
+            <span
+              id="postal-codes-error"
+              className="text-ember-dark font-normal"
+            >
+              {errorFor("postalCodes")}
+            </span>
+          )}
           <span className="text-charcoal/55 font-normal">
             {de.admin.locations.postalCodesHint}
           </span>

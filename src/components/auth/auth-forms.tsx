@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 
 import {
   forgotPasswordAction,
@@ -12,12 +12,37 @@ import {
   resetPasswordAction,
 } from "@/actions/auth";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
+import { PasswordField } from "@/components/auth/password-field";
 import { Input } from "@/components/ui/input";
 import {
   initialAuthActionState,
   type AuthActionState,
 } from "@/lib/auth/action-state";
 import { de } from "@/messages/de";
+import {
+  emailSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "@/lib/auth/schemas";
+
+function clientErrors(
+  event: FormEvent<HTMLFormElement>,
+  schema:
+    | typeof emailSchema
+    | typeof loginSchema
+    | typeof registerSchema
+    | typeof resetPasswordSchema,
+) {
+  const form = event.currentTarget;
+  const result = schema.safeParse(Object.fromEntries(new FormData(form)));
+  if (result.success) return null;
+  event.preventDefault();
+  const errors = result.error.flatten().fieldErrors;
+  const firstName = Object.keys(errors)[0];
+  form.querySelector<HTMLElement>(`[name="${firstName}"]`)?.focus();
+  return errors;
+}
 
 function fieldError(state: AuthActionState, name: string) {
   return state.fieldErrors?.[name]?.[0];
@@ -51,6 +76,8 @@ export function LoginForm() {
     initialAuthActionState,
   );
   const next = searchParams.get("next") ?? "";
+  const [loginErrors, setLoginErrors] = useState<Record<string, string[]>>({});
+  const [magicErrors, setMagicErrors] = useState<Record<string, string[]>>({});
   const queryMessage =
     searchParams.get("message") === "password-updated"
       ? de.auth.status.passwordUpdated
@@ -70,7 +97,15 @@ export function LoginForm() {
         </p>
       )}
 
-      <form action={loginFormAction} className="grid gap-4">
+      <form
+        action={loginFormAction}
+        noValidate
+        className="grid gap-4"
+        onSubmit={(event) => {
+          const errors = clientErrors(event, loginSchema);
+          setLoginErrors(errors ?? {});
+        }}
+      >
         <input type="hidden" name="next" value={next} />
         <Input
           label={de.auth.fields.email}
@@ -78,7 +113,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           required
-          error={fieldError(loginState, "email")}
+          error={loginErrors.email?.[0] ?? fieldError(loginState, "email")}
         />
         <Input
           label={de.auth.fields.password}
@@ -86,7 +121,9 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          error={fieldError(loginState, "password")}
+          error={
+            loginErrors.password?.[0] ?? fieldError(loginState, "password")
+          }
         />
         <div className="text-right">
           <Link
@@ -108,7 +145,15 @@ export function LoginForm() {
         <span className="bg-charcoal/10 h-px flex-1" />
       </div>
 
-      <form action={magicFormAction} className="grid gap-4">
+      <form
+        action={magicFormAction}
+        noValidate
+        className="grid gap-4"
+        onSubmit={(event) => {
+          const errors = clientErrors(event, emailSchema);
+          setMagicErrors(errors ?? {});
+        }}
+      >
         <input type="hidden" name="next" value={next} />
         <Input
           label={de.auth.fields.email}
@@ -116,7 +161,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           required
-          error={fieldError(magicState, "email")}
+          error={magicErrors.email?.[0] ?? fieldError(magicState, "email")}
         />
         <ActionMessage state={magicState} />
         <AuthSubmitButton>{de.auth.login.magicSubmit}</AuthSubmitButton>
@@ -140,15 +185,24 @@ export function RegisterForm() {
     registerAction,
     initialAuthActionState,
   );
+  const [localErrors, setLocalErrors] = useState<Record<string, string[]>>({});
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      action={formAction}
+      noValidate
+      className="grid gap-4"
+      onSubmit={(event) => {
+        const errors = clientErrors(event, registerSchema);
+        setLocalErrors(errors ?? {});
+      }}
+    >
       <Input
         label={de.auth.fields.fullName}
         name="fullName"
         autoComplete="name"
         required
-        error={fieldError(state, "fullName")}
+        error={localErrors.fullName?.[0] ?? fieldError(state, "fullName")}
       />
       <Input
         label={de.auth.fields.email}
@@ -156,25 +210,21 @@ export function RegisterForm() {
         type="email"
         autoComplete="email"
         required
-        error={fieldError(state, "email")}
+        error={localErrors.email?.[0] ?? fieldError(state, "email")}
       />
-      <Input
+      <PasswordField
         label={de.auth.fields.password}
         name="password"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={8}
-        error={fieldError(state, "password")}
+        checklist
+        error={localErrors.password?.[0] ?? fieldError(state, "password")}
       />
-      <Input
+      <PasswordField
         label={de.auth.fields.confirmPassword}
         name="confirmPassword"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={8}
-        error={fieldError(state, "confirmPassword")}
+        error={
+          localErrors.confirmPassword?.[0] ??
+          fieldError(state, "confirmPassword")
+        }
       />
       <ActionMessage state={state} />
       <AuthSubmitButton>{de.auth.register.submit}</AuthSubmitButton>
@@ -193,16 +243,25 @@ export function ForgotPasswordForm() {
     forgotPasswordAction,
     initialAuthActionState,
   );
+  const [localErrors, setLocalErrors] = useState<Record<string, string[]>>({});
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      action={formAction}
+      noValidate
+      className="grid gap-4"
+      onSubmit={(event) => {
+        const errors = clientErrors(event, emailSchema);
+        setLocalErrors(errors ?? {});
+      }}
+    >
       <Input
         label={de.auth.fields.email}
         name="email"
         type="email"
         autoComplete="email"
         required
-        error={fieldError(state, "email")}
+        error={localErrors.email?.[0] ?? fieldError(state, "email")}
       />
       <ActionMessage state={state} />
       <AuthSubmitButton>{de.auth.forgotPassword.submit}</AuthSubmitButton>
@@ -221,26 +280,31 @@ export function ResetPasswordForm() {
     resetPasswordAction,
     initialAuthActionState,
   );
+  const [localErrors, setLocalErrors] = useState<Record<string, string[]>>({});
 
   return (
-    <form action={formAction} className="grid gap-4">
-      <Input
+    <form
+      action={formAction}
+      noValidate
+      className="grid gap-4"
+      onSubmit={(event) => {
+        const errors = clientErrors(event, resetPasswordSchema);
+        setLocalErrors(errors ?? {});
+      }}
+    >
+      <PasswordField
         label={de.auth.fields.newPassword}
         name="password"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={8}
-        error={fieldError(state, "password")}
+        checklist
+        error={localErrors.password?.[0] ?? fieldError(state, "password")}
       />
-      <Input
+      <PasswordField
         label={de.auth.fields.confirmPassword}
         name="confirmPassword"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={8}
-        error={fieldError(state, "confirmPassword")}
+        error={
+          localErrors.confirmPassword?.[0] ??
+          fieldError(state, "confirmPassword")
+        }
       />
       <ActionMessage state={state} />
       <AuthSubmitButton>{de.auth.resetPassword.submit}</AuthSubmitButton>

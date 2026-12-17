@@ -13,6 +13,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ALLERGEN_LEGEND } from "@/config/allergens";
 import { euroInputValue } from "@/lib/admin/money";
+import { parseEuroCents } from "@/lib/admin/money";
+import { itemSchema } from "@/lib/admin/item-schema";
 import { de } from "@/messages/de";
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -61,6 +63,9 @@ export function ItemForm({
   const [image, setImage] = useState<File | null>(null);
   const [processingImage, setProcessingImage] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [clientErrors, setClientErrors] = useState<Record<string, string[]>>(
+    {},
+  );
   const serverAction = value.id
     ? updateItemAction.bind(null, value.id)
     : createItemAction;
@@ -77,7 +82,38 @@ export function ItemForm({
   );
 
   return (
-    <form action={action} className="grid gap-6">
+    <form
+      action={action}
+      noValidate
+      className="grid gap-6"
+      onSubmit={(event) => {
+        const formData = new FormData(event.currentTarget);
+        const itemNumber = String(formData.get("itemNumber") ?? "").trim();
+        const description = String(formData.get("description") ?? "").trim();
+        const parsed = itemSchema.safeParse({
+          locationId,
+          categoryId: formData.get("categoryId"),
+          name: formData.get("name"),
+          itemNumber: itemNumber || null,
+          description: description || null,
+          priceCents: parseEuroCents(String(formData.get("price") ?? "")),
+          depositCents: parseEuroCents(String(formData.get("deposit") ?? "")),
+          allergens: formData.getAll("allergens"),
+          isAvailable: formData.get("isAvailable") === "on",
+          removeImage: formData.get("removeImage") === "on",
+        });
+        if (parsed.success) return setClientErrors({});
+        event.preventDefault();
+        const next = parsed.error.flatten().fieldErrors;
+        setClientErrors(next);
+        const first = Object.keys(next)[0];
+        event.currentTarget
+          .querySelector<HTMLElement>(
+            `[name="${first === "priceCents" ? "price" : first === "depositCents" ? "deposit" : first}"]`,
+          )
+          ?.focus();
+      }}
+    >
       <input type="hidden" name="locationId" value={locationId} />
       {!state.ok && state.message && (
         <p
@@ -103,11 +139,15 @@ export function ItemForm({
             label={de.admin.menu.item.name}
             defaultValue={value.name}
             required
+            error={clientErrors.name?.[0] ?? state.fieldErrors?.name?.[0]}
           />
           <Input
             name="itemNumber"
             label={de.admin.menu.item.number}
             defaultValue={value.itemNumber ?? ""}
+            error={
+              clientErrors.itemNumber?.[0] ?? state.fieldErrors?.itemNumber?.[0]
+            }
           />
           <label className="grid gap-2 text-sm font-bold sm:col-span-2">
             {de.admin.menu.item.category}
@@ -130,6 +170,9 @@ export function ItemForm({
             defaultValue={euroInputValue(value.priceCents)}
             inputMode="decimal"
             required
+            error={
+              clientErrors.priceCents?.[0] ?? state.fieldErrors?.priceCents?.[0]
+            }
           />
           <Input
             name="deposit"
@@ -137,15 +180,39 @@ export function ItemForm({
             defaultValue={euroInputValue(value.depositCents)}
             inputMode="decimal"
             required
+            error={
+              clientErrors.depositCents?.[0] ??
+              state.fieldErrors?.depositCents?.[0]
+            }
           />
           <label className="grid gap-2 text-sm font-bold sm:col-span-2">
             {de.admin.menu.item.description}
             <textarea
               name="description"
               defaultValue={value.description ?? ""}
-              maxLength={2000}
+              maxLength={500}
+              aria-invalid={Boolean(
+                clientErrors.description?.[0] ??
+                state.fieldErrors?.description?.[0],
+              )}
+              aria-describedby={
+                (clientErrors.description?.[0] ??
+                state.fieldErrors?.description?.[0])
+                  ? "item-description-error"
+                  : undefined
+              }
               className="border-charcoal/20 min-h-32 rounded-xl border-2 bg-white p-4"
             />
+            {(clientErrors.description?.[0] ??
+              state.fieldErrors?.description?.[0]) && (
+              <span
+                id="item-description-error"
+                className="text-ember-dark font-normal"
+              >
+                {clientErrors.description?.[0] ??
+                  state.fieldErrors?.description?.[0]}
+              </span>
+            )}
           </label>
         </div>
         <label className="mt-4 flex items-center gap-3 text-sm font-bold">

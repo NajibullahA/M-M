@@ -9,12 +9,14 @@ import {
   parsePercentageBasisPoints,
   parseSignedEuroCents,
 } from "@/lib/admin/money";
-import type { MenuActionResult } from "@/lib/admin/menu-schema";
+import {
+  categoryNameSchema,
+  type MenuActionResult,
+} from "@/lib/admin/menu-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { de } from "@/messages/de";
 
 const idSchema = z.string().uuid();
-const nameSchema = z.string().trim().min(1).max(120);
 
 async function refreshMenu(locationId: string) {
   const admin = createAdminClient();
@@ -43,7 +45,7 @@ export async function createCategoryAction(
   input: unknown,
 ): Promise<MenuActionResult> {
   const parsed = z
-    .object({ locationId: idSchema, name: nameSchema })
+    .object({ locationId: idSchema, name: categoryNameSchema })
     .safeParse(input);
   if (!parsed.success)
     return { ok: false, message: de.admin.menu.errors.invalid };
@@ -79,7 +81,7 @@ export async function renameCategoryAction(
   input: unknown,
 ): Promise<MenuActionResult> {
   const parsed = z
-    .object({ categoryId: idSchema, name: nameSchema })
+    .object({ categoryId: idSchema, name: categoryNameSchema })
     .safeParse(input);
   if (!parsed.success)
     return { ok: false, message: de.admin.menu.errors.invalid };
@@ -217,6 +219,11 @@ export async function bulkCategoryPriceAction(
   if (error) return { ok: false, message: de.admin.menu.errors.failed };
   const percentage = parsePercentageBasisPoints(parsed.data.value);
   const fixed = parseSignedEuroCents(parsed.data.value);
+  if (
+    parsed.data.mode === "percentage" &&
+    (percentage === null || percentage < -10_000 || percentage > 100_000)
+  )
+    return { ok: false, message: de.admin.menu.errors.invalidPrice };
   const updates = (items ?? []).map((item) => {
     const price =
       parsed.data.mode === "percentage"
@@ -228,7 +235,11 @@ export async function bulkCategoryPriceAction(
           : item.price_cents + fixed;
     return { id: item.id, price };
   });
-  if (updates.some(({ price }) => price === null || price < 0))
+  if (
+    updates.some(
+      ({ price }) => price === null || price < 0 || price > 100_000_000,
+    )
+  )
     return { ok: false, message: de.admin.menu.errors.invalidPrice };
   const results = await Promise.all(
     updates.map(({ id, price }) =>

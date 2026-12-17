@@ -25,6 +25,12 @@ const viewports = [
 let oneItemCart = "";
 let longCart = "";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("mm-cookie-consent-v1", "necessary"),
+  );
+});
+
 function contrastRatio(foreground: string, background: string) {
   const rgb = (color: string) =>
     (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);

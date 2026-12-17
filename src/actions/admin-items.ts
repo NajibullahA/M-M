@@ -8,38 +8,18 @@ import { requireLocationAccess } from "@/lib/admin/context";
 import { parseEuroCents } from "@/lib/admin/money";
 import type { MenuActionResult } from "@/lib/admin/menu-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ALLERGEN_LEGEND } from "@/config/allergens";
 import { de } from "@/messages/de";
+import { imageFileSchema } from "@/lib/validation";
+import { itemSchema } from "@/lib/admin/item-schema";
 
 const MENU_BUCKET = "menu-images";
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-const imageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const idSchema = z.string().uuid();
-const allergenSchema = z.enum(
-  Object.keys(ALLERGEN_LEGEND) as [
-    keyof typeof ALLERGEN_LEGEND,
-    ...(keyof typeof ALLERGEN_LEGEND)[],
-  ],
-);
 
 type ItemActionState = MenuActionResult & {
   fieldErrors?: Record<string, string[]>;
 };
 
 export const initialItemActionState: ItemActionState = { ok: true };
-
-const itemSchema = z.object({
-  locationId: idSchema,
-  categoryId: idSchema,
-  name: z.string().trim().min(1).max(160),
-  itemNumber: z.string().trim().max(30).nullable(),
-  description: z.string().trim().max(2000).nullable(),
-  priceCents: z.number().int().min(0).max(10_000_000),
-  depositCents: z.number().int().min(0).max(1_000_000),
-  allergens: z.array(allergenSchema).max(9),
-  isAvailable: z.boolean(),
-  removeImage: z.boolean(),
-});
 
 function parseItemForm(formData: FormData) {
   const priceCents = parseEuroCents(String(formData.get("price") ?? ""));
@@ -99,7 +79,7 @@ function imageFrom(formData: FormData) {
 }
 
 async function uploadImage(locationId: string, itemId: string, image: File) {
-  if (image.size > MAX_IMAGE_BYTES || !imageTypes.has(image.type)) return null;
+  if (!imageFileSchema.safeParse(image).success) return null;
   const extension =
     image.type === "image/png"
       ? "png"

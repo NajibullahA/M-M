@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import type { Metadata } from "next";
 
 import { MenuBrowser } from "@/components/menu/menu-browser";
 import { DeliveryContact } from "@/components/delivery-contact";
@@ -8,6 +9,36 @@ import { Badge } from "@/components/ui/badge";
 import { getLocationMenu } from "@/lib/data/locations";
 import { getOpeningStatus } from "@/lib/opening-hours";
 import { de } from "@/messages/de";
+import { siteConfig } from "@/config/site";
+
+type MenuPageProps = { params: Promise<{ "location-slug": string }> };
+
+export async function generateMetadata({
+  params,
+}: MenuPageProps): Promise<Metadata> {
+  const slug = (await params)["location-slug"];
+  const menu = await getLocationMenu(slug);
+  if (!menu) return {};
+  const description = (
+    menu.location.halal
+      ? de.metadata.branchDescriptionHalal
+      : de.metadata.branchDescription
+  )
+    .replace("{name}", menu.location.name)
+    .replace("{city}", menu.location.city);
+  return {
+    title: menu.location.name,
+    description,
+    alternates: { canonical: `/bestellen/${slug}` },
+    openGraph: {
+      type: "website",
+      locale: "de_DE",
+      title: menu.location.name,
+      description,
+      url: `/bestellen/${slug}`,
+    },
+  };
+}
 
 function nextOpeningText(
   nextOpening: ReturnType<typeof getOpeningStatus>["nextOpening"],
@@ -54,9 +85,33 @@ async function MenuContent({
     (total, category) => total + category.items.length,
     0,
   );
+  const restaurantJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: menu.location.name,
+    url: new URL(`/bestellen/${menu.location.slug}`, siteConfig.url).toString(),
+    telephone: menu.location.phone,
+    servesCuisine: "Burger",
+    ...(menu.location.halal && {
+      suitableForDiet: "https://schema.org/HalalDiet",
+    }),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: menu.location.addressLine1,
+      postalCode: menu.location.postalCode,
+      addressLocality: menu.location.city,
+      addressCountry: "DE",
+    },
+  };
 
   return (
     <main id="main-content" className="flex-1 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(restaurantJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <section className="border-charcoal/10 border-b bg-white/45 py-10 sm:py-14">
         <div className="site-container">
           <div className="flex flex-wrap items-center justify-between gap-5">
@@ -89,6 +144,21 @@ async function MenuContent({
                   />
                 </div>
               )}
+              <p className="text-charcoal/60 mt-3 text-xs font-bold">
+                {de.ordering.service.pricesIncludeTax}
+                {menu.location.minOrderCents > 0 && (
+                  <>
+                    {" "}
+                    {de.ordering.service.minimumOrder.replace(
+                      "{amount}",
+                      new Intl.NumberFormat("de-DE", {
+                        style: "currency",
+                        currency: "EUR",
+                      }).format(menu.location.minOrderCents / 100),
+                    )}
+                  </>
+                )}
+              </p>
             </div>
             <Link
               href="/bestellen?wechseln=1"
@@ -133,11 +203,7 @@ async function MenuContent({
   );
 }
 
-export default function LocationMenuPage({
-  params,
-}: {
-  params: Promise<{ "location-slug": string }>;
-}) {
+export default function LocationMenuPage({ params }: MenuPageProps) {
   return (
     <Suspense fallback={<MenuSkeleton />}>
       <MenuContent params={params} />

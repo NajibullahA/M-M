@@ -127,6 +127,18 @@ export function LocationCard({
         />
       )}
 
+      {location.minOrderCents > 0 && (
+        <p className="text-charcoal/65 text-sm font-bold">
+          {de.ordering.service.minimumOrder.replace(
+            "{amount}",
+            new Intl.NumberFormat("de-DE", {
+              style: "currency",
+              currency: "EUR",
+            }).format(location.minOrderCents / 100),
+          )}
+        </p>
+      )}
+
       {showHours && <WeeklyHours location={location} />}
 
       <Link

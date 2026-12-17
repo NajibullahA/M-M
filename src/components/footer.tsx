@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { siteConfig } from "@/config/site";
 import { getActiveLocations } from "@/lib/data/locations";
 import { de } from "@/messages/de";
+import { CookieSettingsButton } from "@/components/cookie-consent";
 
 const legalLinks = [
   { href: "/impressum", label: de.links.impressum },
@@ -67,6 +68,7 @@ export function Footer() {
                 {link.label}
               </Link>
             ))}
+            <CookieSettingsButton />
           </nav>
         </div>
       </div>

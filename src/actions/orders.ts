@@ -9,44 +9,14 @@ import { PricingError } from "@/lib/pricing/calculate-order";
 import { priceCartFromDatabase } from "@/lib/pricing/price-cart";
 import { cartRequestSchema } from "@/lib/pricing/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkoutDetailsSchema } from "@/lib/orders/schemas";
 
 // TEMP: pay on pickup. Stripe will replace this flag in the final payment step.
 const TEMP_PAY_ON_PICKUP = true;
 
 const createOrderSchema = cartRequestSchema
-  .extend({
-    guestName: z.string().trim().min(2).max(120),
-    guestEmail: z.string().trim().email().max(254),
-    guestPhone: z.string().trim().min(6).max(40),
-    deliveryAddressLine1: z.string().trim().max(160).optional(),
-    deliveryAddressLine2: z.string().trim().max(160).optional(),
-    deliveryCity: z.string().trim().max(120).optional(),
-    requestedTime: z.string().datetime().nullable(),
-    notes: z.string().trim().max(1000),
-    legalAccepted: z.literal(true),
-    idempotencyKey: z.string().uuid(),
-  })
-  .superRefine((value, context) => {
-    if (value.type === "pickup") return;
-    if (value.requestedTime)
-      context.addIssue({
-        code: "custom",
-        path: ["requestedTime"],
-        message: "pickup_only",
-      });
-    for (const [field, content] of [
-      ["deliveryAddressLine1", value.deliveryAddressLine1],
-      ["postalCode", value.postalCode],
-      ["deliveryCity", value.deliveryCity],
-    ] as const) {
-      if (!content)
-        context.addIssue({
-          code: "custom",
-          path: [field],
-          message: "required",
-        });
-    }
-  });
+  .and(checkoutDetailsSchema)
+  .and(z.object({ idempotencyKey: z.string().uuid() }));
 
 export async function createOrder(input: unknown) {
   const parsed = createOrderSchema.safeParse(input);

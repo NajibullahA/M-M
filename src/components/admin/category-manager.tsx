@@ -19,6 +19,7 @@ import {
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatEuro } from "@/lib/money";
+import { categoryNameSchema } from "@/lib/admin/menu-schema";
 import { de } from "@/messages/de";
 
 type Category = {
@@ -88,8 +89,19 @@ export function CategoryManager({
             event.preventDefault();
             const form = event.currentTarget;
             const name = String(new FormData(form).get("name") ?? "");
+            const parsed = categoryNameSchema.safeParse(name);
+            if (!parsed.success) {
+              setMessage(
+                parsed.error.issues[0]?.message ?? de.admin.menu.errors.invalid,
+              );
+              form.querySelector<HTMLElement>('[name="name"]')?.focus();
+              return;
+            }
             run(async () => {
-              const result = await createCategoryAction({ locationId, name });
+              const result = await createCategoryAction({
+                locationId,
+                name: parsed.data,
+              });
               if (result.ok) form.reset();
               return result;
             });
@@ -163,8 +175,22 @@ export function CategoryManager({
                   const name = String(
                     new FormData(event.currentTarget).get("name") ?? "",
                   );
+                  const parsed = categoryNameSchema.safeParse(name);
+                  if (!parsed.success) {
+                    setMessage(
+                      parsed.error.issues[0]?.message ??
+                        de.admin.menu.errors.invalid,
+                    );
+                    event.currentTarget
+                      .querySelector<HTMLElement>('[name="name"]')
+                      ?.focus();
+                    return;
+                  }
                   run(() =>
-                    renameCategoryAction({ categoryId: category.id, name }),
+                    renameCategoryAction({
+                      categoryId: category.id,
+                      name: parsed.data,
+                    }),
                   );
                 }}
               >

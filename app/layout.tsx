@@ -3,10 +3,10 @@ import { Bebas_Neue, Manrope } from "next/font/google";
 import { Suspense } from "react";
 
 import { Footer } from "@/components/footer";
+import { ConsentLoader } from "@/components/consent-loader";
 import { AuthenticatedHeader, Header } from "@/components/header";
 import { MobileCartBar } from "@/components/mobile-cart-bar";
 import { siteConfig } from "@/config/site";
-import { getActiveLocations } from "@/lib/data/locations";
 import { de } from "@/messages/de";
 
 import "./globals.css";
@@ -24,50 +24,39 @@ const headingFont = Bebas_Neue({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locations = await getActiveLocations();
-  const isHalal = locations.some((location) => location.halal);
-  const description = isHalal
-    ? de.metadata.description
-    : de.metadata.descriptionNonHalal;
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: de.metadata.title,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: de.metadata.descriptionNonHalal,
+  applicationName: siteConfig.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "de_DE",
+    url: "/",
+    siteName: siteConfig.name,
+    title: de.metadata.title,
+    description: de.metadata.descriptionNonHalal,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: de.metadata.title,
+    description: de.metadata.descriptionNonHalal,
+  },
+};
 
-  return {
-    metadataBase: new URL(siteConfig.url),
-    title: {
-      default: de.metadata.title,
-      template: `%s | ${siteConfig.name}`,
-    },
-    description,
-    applicationName: siteConfig.name,
-    alternates: { canonical: "/" },
-    openGraph: {
-      type: "website",
-      locale: "de_DE",
-      url: "/",
-      siteName: siteConfig.name,
-      title: de.metadata.title,
-      description,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: de.metadata.title,
-      description,
-    },
-  };
-}
-
-async function RestaurantStructuredData() {
-  const locations = await getActiveLocations();
-  const isHalal = locations.some((location) => location.halal);
+function RestaurantStructuredData() {
   const restaurantJsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     name: siteConfig.name,
-    description: isHalal ? de.metadata.description : siteConfig.description,
+    description: siteConfig.description,
     url: siteConfig.url,
     telephone: siteConfig.phone.display,
     servesCuisine: "Burger",
-    ...(isHalal && { suitableForDiet: "https://schema.org/HalalDiet" }),
     address: {
       "@type": "PostalAddress",
       streetAddress: siteConfig.address.street,
@@ -118,6 +107,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         {children}
         <Footer />
+        <ConsentLoader />
       </body>
     </html>
   );

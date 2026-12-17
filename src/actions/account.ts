@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { addressSchema, profileSchema } from "@/lib/account/schemas";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -16,22 +17,6 @@ export type AccountActionState = {
 };
 
 export const initialAccountActionState: AccountActionState = { status: "idle" };
-
-const profileSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
-  phone: z.string().trim().min(6).max(40),
-});
-
-const addressSchema = z.object({
-  id: z.union([z.literal(""), z.string().uuid()]).optional(),
-  label: z.string().trim().min(1).max(60),
-  fullName: z.string().trim().min(2).max(120),
-  addressLine1: z.string().trim().min(3).max(160),
-  addressLine2: z.string().trim().max(160).optional(),
-  postalCode: z.string().trim().min(3).max(10),
-  city: z.string().trim().min(2).max(120),
-  isDefault: z.boolean(),
-});
 
 function formValues(formData: FormData) {
   return Object.fromEntries(formData.entries());

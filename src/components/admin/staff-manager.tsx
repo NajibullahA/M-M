@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { removeManagerAction, saveManagerAction } from "@/actions/admin-staff";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { initialAdminActionState } from "@/lib/admin/branch-schema";
+import { staffInviteSchema } from "@/lib/admin/staff-schema";
 import { de } from "@/messages/de";
 
 type Location = { id: string; name: string };
@@ -44,16 +45,37 @@ export function StaffManager({
     saveManagerAction,
     initialAdminActionState,
   );
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
   return (
     <div className="mt-6 grid gap-6">
       <Card>
         <h2 className="font-display text-3xl">{de.admin.staff.invite}</h2>
-        <form action={action} className="mt-5 grid gap-5">
+        <form
+          action={action}
+          noValidate
+          className="mt-5 grid gap-5"
+          onSubmit={(event) => {
+            const formData = new FormData(event.currentTarget);
+            const parsed = staffInviteSchema.safeParse({
+              email: formData.get("email"),
+              locationIds: formData.getAll("locationIds"),
+            });
+            if (parsed.success) return setErrors({});
+            event.preventDefault();
+            const next = parsed.error.flatten().fieldErrors;
+            setErrors(next);
+            const first = Object.keys(next)[0];
+            event.currentTarget
+              .querySelector<HTMLElement>(`[name="${first}"]`)
+              ?.focus();
+          }}
+        >
           <Input
             name="email"
             type="email"
             label={de.admin.staff.email}
             required
+            error={errors.email?.[0] ?? state.fieldErrors?.email?.[0]}
           />
           <fieldset>
             <legend className="text-sm font-bold">
@@ -76,6 +98,11 @@ export function StaffManager({
               ))}
             </div>
           </fieldset>
+          {errors.locationIds?.[0] && (
+            <p className="text-ember-dark text-sm" role="alert">
+              {de.validation.required}
+            </p>
+          )}
           {state.message && (
             <p
               role={state.status === "error" ? "alert" : "status"}

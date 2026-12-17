@@ -9,11 +9,7 @@ import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { siteConfig } from "@/config/site";
 import { de } from "@/messages/de";
-
-const staffSchema = z.object({
-  email: z.string().trim().email().max(254),
-  locationIds: z.array(z.string().uuid()).min(1).max(100),
-});
+import { staffInviteSchema } from "@/lib/admin/staff-schema";
 
 async function ownerAllowed() {
   const user = await getCurrentUser();
@@ -43,7 +39,7 @@ export async function saveManagerAction(
 ): Promise<AdminActionState> {
   if (!(await ownerAllowed()))
     return { status: "error", message: de.admin.staff.errors.forbidden };
-  const parsed = staffSchema.safeParse({
+  const parsed = staffInviteSchema.safeParse({
     email: formData.get("email"),
     locationIds: formData.getAll("locationIds"),
   });

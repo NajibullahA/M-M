@@ -45,6 +45,12 @@ Email/password and magic-link authentication use the callback route at `/auth/ca
 
 Email confirmation, magic-link, and recovery emails must remain enabled in Supabase Auth. The local callback URLs are already included in `supabase/config.jsonc`.
 
+Set the same password policy manually in **Supabase Dashboard → Authentication → Sign In / Password security**: minimum length 8, with lowercase letters, uppercase letters, and symbols required. This dashboard policy cannot be changed by application code. Enable leaked-password protection as an additional recommended safeguard if it is available on the project plan.
+
+## Privacy and external content
+
+The application currently loads no analytics, tracking, external maps, embeds, or runtime third-party fonts. `next/font` bundles the selected fonts with the deployment. Only essential authentication cookies and the documented local device storage are used before/without optional consent. Keep this inventory and the legal templates reviewed by a qualified professional before launch.
+
 ## Supabase database
 
 Migrations live in `supabase/migrations`. The primary location and real menu are versioned there; `supabase/seed.sql` is intentionally empty until separate local-only fixtures are needed.

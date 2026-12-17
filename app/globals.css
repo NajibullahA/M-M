@@ -53,8 +53,7 @@ body {
 }
 
 /* The nested admin shell replaces the public chrome without duplicating root layouts. */
-body:has(.admin-shell) > header,
-body:has(.admin-shell) > footer {
+body:has(.admin-shell) > header {
   display: none;
 }
 

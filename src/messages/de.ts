@@ -1,10 +1,43 @@
 export const de = {
+  validation: {
+    required: "Dieses Feld ist erforderlich.",
+    email: "Bitte gib eine gültige E-Mail-Adresse ein.",
+    phone: "Bitte gib eine gültige Telefonnummer ein.",
+    name: "2–80 Zeichen: Buchstaben, Leerzeichen, Bindestriche oder Apostrophe.",
+    passwordLength: "8–72 Zeichen",
+    passwordLowercase: "Mindestens ein Kleinbuchstabe",
+    passwordUppercase: "Mindestens ein Großbuchstabe",
+    passwordSymbol: "Mindestens ein Sonderzeichen",
+    postalCode: "Bitte gib eine fünfstellige deutsche Postleitzahl ein.",
+    street: "Die Straße muss 3–120 Zeichen lang sein.",
+    houseNumber: "Bitte gib eine Hausnummer an.",
+    city: "Der Ort muss 2–80 Zeichen lang sein.",
+    textTooLong: "Der Text ist zu lang.",
+    quantity: "Die Anzahl muss zwischen 1 und 99 liegen.",
+    money: "Bitte gib einen gültigen, nicht negativen Betrag ein.",
+    percentage: "Bitte gib einen gültigen Prozentsatz ein.",
+    slug: "Nur Kleinbuchstaben, Zahlen und Bindestriche sind erlaubt.",
+    itemNumber: "Bitte prüfe die Artikelnummer.",
+    imageType: "Erlaubt sind JPEG, PNG und WebP.",
+    imageSize: "Das Bild darf maximal 2 MB groß sein.",
+  },
   metadata: {
     title: "M&M Burger",
     description:
       "Halal Burger in Dortmund-Mengede online bestellen. Entdecke M&M Burger am Amtshaus.",
     descriptionNonHalal:
       "Frische Burger in Dortmund-Mengede online bestellen. Entdecke M&M Burger am Amtshaus.",
+    branchDescriptionHalal: "Halal Burger bei {name} in {city} bestellen.",
+    branchDescription: "Burger bei {name} in {city} bestellen.",
+  },
+  errors: {
+    notFoundTitle: "Seite nicht gefunden",
+    notFoundBody:
+      "Die gewünschte Seite gibt es nicht oder sie wurde verschoben.",
+    home: "Zur Startseite",
+    serverTitle: "Etwas ist schiefgelaufen",
+    serverBody: "Bitte versuche es noch einmal.",
+    retry: "Erneut versuchen",
   },
   accessibility: {
     skipToContent: "Zum Inhalt springen",
@@ -25,6 +58,10 @@ export const de = {
     logout: "Abmelden",
   },
   auth: {
+    password: {
+      show: "Anzeigen",
+      hide: "Ausblenden",
+    },
     fields: {
       email: "E-Mail-Adresse",
       password: "Passwort",
@@ -554,6 +591,9 @@ export const de = {
       halal: "Halal",
       deliveryQuestion: "Fragen zur Lieferung? Rufen Sie uns an.",
       deliveryFee: "Liefergebühr: {fee}",
+      minimumOrder: "Mindestbestellwert: {amount}",
+      pricesIncludeTax:
+        "Alle Preise inkl. MwSt.; Pfand wird separat ausgewiesen.",
     },
     hours: {
       title: "Öffnungszeiten",
@@ -702,6 +742,20 @@ export const de = {
     legal: "Rechtliches",
     copyright: "Alle Rechte vorbehalten.",
   },
+  consent: {
+    title: "Cookie-Einstellungen",
+    description:
+      "Wir verwenden derzeit ausschließlich technisch notwendige Speicherungen.",
+    necessary: "Notwendig",
+    alwaysActive: "Immer aktiv",
+    necessaryDescription:
+      "Diese Speicherungen ermöglichen Anmeldung, Warenkorb, deine Einwilligungswahl und die Toneinstellung am Restaurant-Gerät.",
+    noOptional:
+      "Analyse, Tracking, externe Karten, Einbettungen oder Drittanbieter-Schriften werden nicht geladen.",
+    acceptNecessary: "Nur notwendige Cookies verwenden",
+    close: "Schließen",
+    settings: "Cookie-Einstellungen",
+  },
   legal: {
     templateLabel: "Rechtliche Vorlage",
     todo: "TODO: Rechtstext vor Veröffentlichung rechtlich prüfen und ergänzen.",
@@ -712,6 +766,15 @@ export const de = {
     datenschutz: {
       title: "Datenschutz",
       description: "Informationen zum Datenschutz bei M&M Burger.",
+      storageTitle: "Technisch notwendige Speicherungen",
+      storageIntro:
+        "Diese Übersicht ist Bestandteil der rechtlich zu prüfenden Datenschutz-Vorlage.",
+      storageEntries: [
+        "Supabase-Auth-Cookies: halten eine sichere Anmeldung und Sitzung aufrecht.",
+        "mm-cart-v2 in localStorage: speichert den Warenkorb ausschließlich auf diesem Gerät.",
+        "mm-cookie-consent-v1 in localStorage: merkt die Auswahl zu notwendigen Speicherungen.",
+        "mm-admin-order-alert-volume und mm-admin-acknowledged-orders in localStorage: merken Toneinstellung und quittierte Hinweise am internen Restaurant-Gerät.",
+      ],
     },
     agb: {
       title: "AGB",
@@ -720,6 +783,9 @@ export const de = {
     allergene: {
       title: "Allergene",
       description: "Informationen zu Allergenen und Zusatzstoffen.",
+      legend: "Allergen-Legende",
+      contactPrefix:
+        "Bei Fragen zu Allergenen wenden Sie sich bitte an das Restaurant:",
     },
   },
   links: {

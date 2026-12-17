@@ -15,6 +15,8 @@ import {
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { addressSchema, profileSchema } from "@/lib/account/schemas";
+import { formatPhone } from "@/lib/phone";
 import { de } from "@/messages/de";
 
 type Address = {
@@ -64,23 +66,44 @@ export function ProfileForm({
     updateProfileAction,
     initialAccountActionState,
   );
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
   return (
     <Card>
       <h2 className="font-display text-3xl">{de.auth.account.profile.title}</h2>
-      <form action={action} className="mt-5 grid gap-4 sm:grid-cols-2">
+      <form
+        action={action}
+        noValidate
+        className="mt-5 grid gap-4 sm:grid-cols-2"
+        onSubmit={(event) => {
+          const parsed = profileSchema.safeParse(
+            Object.fromEntries(new FormData(event.currentTarget)),
+          );
+          if (parsed.success) return setErrors({});
+          event.preventDefault();
+          const next = parsed.error.flatten().fieldErrors;
+          setErrors(next);
+          const first = Object.keys(next)[0];
+          event.currentTarget
+            .querySelector<HTMLElement>(`[name="${first}"]`)
+            ?.focus();
+        }}
+      >
         <Input
           name="fullName"
           label={de.auth.account.profile.name}
           defaultValue={fullName}
           required
+          error={errors.fullName?.[0]}
         />
         <Input
           name="phone"
           label={de.auth.account.profile.phone}
           type="tel"
+          inputMode="tel"
           autoComplete="tel"
-          defaultValue={phone}
+          defaultValue={formatPhone(phone)}
           required
+          error={errors.phone?.[0]}
         />
         <div className="sm:col-span-2">
           <StateMessage state={state} success={de.auth.account.profile.saved} />
@@ -93,7 +116,13 @@ export function ProfileForm({
   );
 }
 
-function AddressFields({ address }: { address?: Address }) {
+function AddressFields({
+  address,
+  errors = {},
+}: {
+  address?: Address;
+  errors?: Record<string, string[]>;
+}) {
   return (
     <>
       <input type="hidden" name="id" value={address?.id ?? ""} />
@@ -103,6 +132,7 @@ function AddressFields({ address }: { address?: Address }) {
         placeholder={de.auth.account.addresses.labelPlaceholder}
         defaultValue={address?.label}
         required
+        error={errors.label?.[0]}
       />
       <Input
         name="fullName"
@@ -110,6 +140,7 @@ function AddressFields({ address }: { address?: Address }) {
         autoComplete="name"
         defaultValue={address?.full_name}
         required
+        error={errors.fullName?.[0]}
       />
       <Input
         name="addressLine1"
@@ -117,19 +148,24 @@ function AddressFields({ address }: { address?: Address }) {
         autoComplete="address-line1"
         defaultValue={address?.address_line1}
         required
+        error={errors.addressLine1?.[0]}
       />
       <Input
         name="addressLine2"
         label={de.auth.account.addresses.address2}
         autoComplete="address-line2"
         defaultValue={address?.address_line2 ?? ""}
+        error={errors.addressLine2?.[0]}
       />
       <Input
         name="postalCode"
         label={de.auth.account.addresses.postalCode}
         autoComplete="postal-code"
+        inputMode="numeric"
+        pattern="[0-9]{5}"
         defaultValue={address?.postal_code}
         required
+        error={errors.postalCode?.[0]}
       />
       <Input
         name="city"
@@ -137,6 +173,7 @@ function AddressFields({ address }: { address?: Address }) {
         autoComplete="address-level2"
         defaultValue={address?.city}
         required
+        error={errors.city?.[0]}
       />
       <label className="flex items-center gap-3 text-sm font-bold">
         <input
@@ -156,9 +193,29 @@ function AddressEditor({ address }: { address?: Address }) {
     saveAddressAction,
     initialAccountActionState,
   );
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
-      <AddressFields address={address} />
+    <form
+      action={action}
+      noValidate
+      className="grid gap-4 sm:grid-cols-2"
+      onSubmit={(event) => {
+        const formData = new FormData(event.currentTarget);
+        const parsed = addressSchema.safeParse({
+          ...Object.fromEntries(formData),
+          isDefault: formData.get("isDefault") === "on",
+        });
+        if (parsed.success) return setErrors({});
+        event.preventDefault();
+        const next = parsed.error.flatten().fieldErrors;
+        setErrors(next);
+        const first = Object.keys(next)[0];
+        event.currentTarget
+          .querySelector<HTMLElement>(`[name="${first}"]`)
+          ?.focus();
+      }}
+    >
+      <AddressFields address={address} errors={errors} />
       <div className="sm:col-span-2">
         <StateMessage state={state} success={de.auth.account.addresses.saved} />
       </div>

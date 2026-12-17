@@ -29,6 +29,7 @@ export const getActiveLocations = cache(async (): Promise<PublicLocation[]> => {
           pickup_enabled,
           delivery_enabled,
           delivery_fee_cents,
+          min_order_cents,
           location_opening_hours (id, weekday, open_time, close_time)
         `,
       )
@@ -52,6 +53,7 @@ export const getActiveLocations = cache(async (): Promise<PublicLocation[]> => {
       pickupEnabled: location.pickup_enabled,
       deliveryEnabled: location.delivery_enabled,
       deliveryFeeCents: location.delivery_fee_cents,
+      minOrderCents: location.min_order_cents,
       openingHours: [...location.location_opening_hours].sort(
         (left, right) =>
           left.weekday - right.weekday ||

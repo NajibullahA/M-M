@@ -1,8 +1,11 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 
 import { OrderStatus } from "@/components/order-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { de } from "@/messages/de";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 async function OrderContent({
   params,

@@ -13,6 +13,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { euroInputValue } from "@/lib/admin/money";
+import {
+  optionGroupInputSchema,
+  optionInputSchema,
+} from "@/lib/admin/menu-schema";
 import { de } from "@/messages/de";
 
 type Option = {
@@ -68,16 +72,34 @@ export function OptionEditor({
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
-          run(() =>
-            saveOptionGroupAction({
-              itemId,
-              groupId: group?.id ?? null,
-              name: data.get("name"),
-              minSelect: Number(data.get("min")),
-              maxSelect: Number(data.get("max")),
-              requiredIfOptionId: String(data.get("condition") ?? "") || null,
-            }),
-          );
+          const input = {
+            itemId,
+            groupId: group?.id ?? null,
+            name: data.get("name"),
+            minSelect: Number(data.get("min")),
+            maxSelect: Number(data.get("max")),
+            requiredIfOptionId: String(data.get("condition") ?? "") || null,
+          };
+          const parsed = optionGroupInputSchema.safeParse(input);
+          if (!parsed.success) {
+            setMessage(
+              parsed.error.issues[0]?.message ?? de.admin.menu.errors.invalid,
+            );
+            const first = parsed.error.issues[0]?.path[0];
+            const field =
+              first === "minSelect"
+                ? "min"
+                : first === "maxSelect"
+                  ? "max"
+                  : first === "requiredIfOptionId"
+                    ? "condition"
+                    : String(first ?? "name");
+            event.currentTarget
+              .querySelector<HTMLElement>(`[name="${field}"]`)
+              ?.focus();
+            return;
+          }
+          run(() => saveOptionGroupAction(parsed.data));
         }}
       >
         <label className="grid gap-1 text-sm font-bold sm:col-span-2">
@@ -86,6 +108,7 @@ export function OptionEditor({
             name="name"
             defaultValue={group?.name ?? ""}
             required
+            maxLength={120}
             className="border-charcoal/15 min-h-11 rounded-xl border-2 px-3"
           />
         </label>
@@ -95,6 +118,7 @@ export function OptionEditor({
             name="min"
             type="number"
             min={0}
+            max={99}
             defaultValue={group?.min_select ?? 0}
             required
             className="border-charcoal/15 min-h-11 rounded-xl border-2 px-3"
@@ -106,8 +130,10 @@ export function OptionEditor({
             name="max"
             type="number"
             min={1}
+            max={99}
             defaultValue={group?.max_select ?? 1}
             required
+            maxLength={120}
             className="border-charcoal/15 min-h-11 rounded-xl border-2 px-3"
           />
         </label>
@@ -140,17 +166,27 @@ export function OptionEditor({
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
-          run(() =>
-            saveOptionAction({
-              groupId,
-              optionId: option?.id ?? null,
-              name: data.get("name"),
-              price: data.get("price"),
-              deposit: data.get("deposit"),
-              isAvailable: data.get("available") === "on",
-              isDefault: data.get("default") === "on",
-            }),
-          );
+          const input = {
+            groupId,
+            optionId: option?.id ?? null,
+            name: data.get("name"),
+            price: data.get("price"),
+            deposit: data.get("deposit"),
+            isAvailable: data.get("available") === "on",
+            isDefault: data.get("default") === "on",
+          };
+          const parsed = optionInputSchema.safeParse(input);
+          if (!parsed.success) {
+            setMessage(
+              parsed.error.issues[0]?.message ?? de.admin.menu.errors.invalid,
+            );
+            const first = String(parsed.error.issues[0]?.path[0] ?? "name");
+            event.currentTarget
+              .querySelector<HTMLElement>(`[name="${first}"]`)
+              ?.focus();
+            return;
+          }
+          run(() => saveOptionAction(parsed.data));
         }}
       >
         <label className="grid gap-1 text-sm font-bold sm:col-span-2">
