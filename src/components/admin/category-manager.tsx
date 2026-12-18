@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -246,11 +247,12 @@ export function CategoryManager({
                   className="border-charcoal/10 flex flex-wrap items-center gap-3 rounded-2xl border p-4"
                 >
                   {item.image_url && (
-                    // Storage hosts vary by project; images are already compressed on upload.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={item.image_url}
-                      alt=""
+                      alt={item.name}
+                      width={56}
+                      height={56}
+                      sizes="56px"
                       className="size-14 rounded-xl object-cover"
                     />
                   )}

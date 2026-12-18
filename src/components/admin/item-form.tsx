@@ -9,6 +9,7 @@ import {
   updateItemAction,
 } from "@/actions/admin-items";
 import { Button, buttonClassName } from "@/components/ui/button";
+import { ItemImageEditor } from "@/components/admin/item-image-editor";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ALLERGEN_LEGEND } from "@/config/allergens";
@@ -16,8 +17,6 @@ import { euroInputValue } from "@/lib/admin/money";
 import { parseEuroCents } from "@/lib/admin/money";
 import { itemSchema } from "@/lib/admin/item-schema";
 import { de } from "@/messages/de";
-
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 type ItemValue = {
   id?: string;
@@ -32,25 +31,6 @@ type ItemValue = {
   imageUrl: string | null;
 };
 
-async function compressImage(file: File) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("canvas");
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/webp", 0.82),
-  );
-  if (!blob || blob.size > MAX_IMAGE_BYTES) throw new Error("size");
-  return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.webp`, {
-    type: "image/webp",
-  });
-}
-
 export function ItemForm({
   locationId,
   categories,
@@ -60,24 +40,14 @@ export function ItemForm({
   categories: Array<{ id: string; name: string }>;
   value: ItemValue;
 }) {
-  const [image, setImage] = useState<File | null>(null);
-  const [processingImage, setProcessingImage] = useState(false);
-  const [imageError, setImageError] = useState<string | null>(null);
   const [clientErrors, setClientErrors] = useState<Record<string, string[]>>(
     {},
   );
   const serverAction = value.id
     ? updateItemAction.bind(null, value.id)
     : createItemAction;
-  const actionWithImage = async (
-    previous: typeof initialItemActionState,
-    formData: FormData,
-  ) => {
-    if (image) formData.set("image", image);
-    return serverAction(previous, formData);
-  };
   const [state, action, pending] = useActionState(
-    actionWithImage,
+    serverAction,
     initialItemActionState,
   );
 
@@ -252,67 +222,15 @@ export function ItemForm({
         </div>
       </Card>
 
-      <Card>
-        <h2 className="font-display text-3xl">{de.admin.menu.item.image}</h2>
-        {value.imageUrl && (
-          // Storage hosts vary by project; images are already compressed on upload.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={value.imageUrl}
-            alt=""
-            className="mt-4 h-48 rounded-2xl object-cover"
-          />
-        )}
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="mt-4 block w-full text-sm"
-          onChange={async (event) => {
-            const file = event.target.files?.[0];
-            if (!file) return setImage(null);
-            setProcessingImage(true);
-            setImageError(null);
-            try {
-              setImage(await compressImage(file));
-            } catch {
-              setImage(null);
-              setImageError(de.admin.menu.errors.imageFailed);
-            } finally {
-              setProcessingImage(false);
-            }
-          }}
-        />
-        <p className="text-charcoal/55 mt-2 text-sm">
-          {de.admin.menu.item.imageHint}
-        </p>
-        {processingImage && (
-          <p className="mt-2 text-sm font-bold">
-            {de.admin.menu.item.processingImage}
-          </p>
-        )}
-        {imageError && (
-          <p role="alert" className="text-ember-dark mt-2 text-sm font-bold">
-            {imageError}
-          </p>
-        )}
-        {value.imageUrl && (
-          <label className="mt-4 flex items-center gap-3 text-sm font-bold">
-            <input
-              type="checkbox"
-              name="removeImage"
-              className="accent-ember size-4"
-            />
-            {de.admin.menu.item.removeImage}
-          </label>
-        )}
-      </Card>
+      <ItemImageEditor
+        itemId={value.id}
+        itemName={value.name || de.admin.menu.item.image}
+        locationId={locationId}
+        imageUrl={value.imageUrl}
+      />
 
       <div className="flex flex-wrap gap-3">
-        <Button
-          type="submit"
-          size="lg"
-          disabled={pending || processingImage || Boolean(imageError)}
-        >
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? de.admin.menu.item.saving : de.admin.menu.item.save}
         </Button>
         <Link

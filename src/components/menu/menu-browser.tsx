@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
@@ -47,15 +48,15 @@ function ItemImage({ item }: { item: PublicMenuItem }) {
   if (!item.imageUrl) return null;
 
   return (
-    // Supabase Storage hosts are configured per project; native lazy loading avoids a broad host allow-list.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={item.imageUrl}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      className="h-40 w-full object-cover"
-    />
+    <div className="relative aspect-[4/3] w-full overflow-hidden">
+      <Image
+        src={item.imageUrl}
+        alt={item.name}
+        fill
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 24rem"
+        className="object-cover"
+      />
+    </div>
   );
 }
 

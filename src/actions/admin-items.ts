@@ -9,10 +9,12 @@ import { parseEuroCents } from "@/lib/admin/money";
 import type { MenuActionResult } from "@/lib/admin/menu-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { de } from "@/messages/de";
-import { imageFileSchema } from "@/lib/validation";
 import { itemSchema } from "@/lib/admin/item-schema";
+import {
+  MENU_IMAGE_BUCKET,
+  pathFromPublicMenuImageUrl,
+} from "@/lib/storage/menu-images";
 
-const MENU_BUCKET = "menu-images";
 const idSchema = z.string().uuid();
 
 type ItemActionState = MenuActionResult & {
@@ -73,43 +75,6 @@ async function validCategory(locationId: string, categoryId: string) {
   return Boolean(data);
 }
 
-function imageFrom(formData: FormData) {
-  const value = formData.get("image");
-  return value instanceof File && value.size > 0 ? value : null;
-}
-
-async function uploadImage(locationId: string, itemId: string, image: File) {
-  if (!imageFileSchema.safeParse(image).success) return null;
-  const extension =
-    image.type === "image/png"
-      ? "png"
-      : image.type === "image/jpeg"
-        ? "jpg"
-        : "webp";
-  const path = `${locationId}/${itemId}/${crypto.randomUUID()}.${extension}`;
-  const admin = createAdminClient();
-  const { error } = await admin.storage.from(MENU_BUCKET).upload(path, image, {
-    contentType: image.type,
-    cacheControl: "31536000",
-    upsert: false,
-  });
-  if (error) return null;
-  return admin.storage.from(MENU_BUCKET).getPublicUrl(path).data.publicUrl;
-}
-
-function storagePath(publicUrl: string) {
-  try {
-    const marker = `/storage/v1/object/public/${MENU_BUCKET}/`;
-    const pathname = new URL(publicUrl).pathname;
-    const index = pathname.indexOf(marker);
-    return index === -1
-      ? null
-      : decodeURIComponent(pathname.slice(index + marker.length));
-  } catch {
-    return null;
-  }
-}
-
 async function removeImageIfUnused(publicUrl: string, excludedItemId: string) {
   const admin = createAdminClient();
   const { count } = await admin
@@ -117,9 +82,9 @@ async function removeImageIfUnused(publicUrl: string, excludedItemId: string) {
     .select("id", { count: "exact", head: true })
     .eq("image_url", publicUrl)
     .neq("id", excludedItemId);
-  const path = storagePath(publicUrl);
+  const path = pathFromPublicMenuImageUrl(publicUrl);
   if ((count ?? 0) === 0 && path)
-    await admin.storage.from(MENU_BUCKET).remove([path]);
+    await admin.storage.from(MENU_IMAGE_BUCKET).remove([path]);
 }
 
 function databaseItem(value: z.infer<typeof itemSchema>) {
@@ -183,23 +148,6 @@ export async function createItemAction(
           ? de.admin.menu.errors.duplicateItem
           : de.admin.menu.errors.failed,
     };
-  const image = imageFrom(formData);
-  if (image) {
-    const imageUrl = await uploadImage(parsed.data.locationId, item.id, image);
-    if (!imageUrl) {
-      await admin.from("menu_items").delete().eq("id", item.id);
-      return { ok: false, message: de.admin.menu.errors.imageFailed };
-    }
-    const { error: imageUpdateError } = await admin
-      .from("menu_items")
-      .update({ image_url: imageUrl })
-      .eq("id", item.id);
-    if (imageUpdateError) {
-      await admin.from("menu_items").delete().eq("id", item.id);
-      await removeImageIfUnused(imageUrl, item.id);
-      return { ok: false, message: de.admin.menu.errors.imageFailed };
-    }
-  }
   await refreshMenu(parsed.data.locationId);
   redirect(
     `/admin/speisekarte/artikel/${item.id}?branch=${parsed.data.locationId}`,
@@ -219,21 +167,12 @@ export async function updateItemAction(
     return { ok: false, message: de.admin.menu.errors.forbidden };
   if (!(await validCategory(existing.location_id, parsed.data.categoryId)))
     return { ok: false, message: de.admin.menu.errors.invalid };
-  const image = imageFrom(formData);
-  let nextImageUrl = parsed.data.removeImage ? null : existing.image_url;
-  if (image) {
-    nextImageUrl = await uploadImage(existing.location_id, existing.id, image);
-    if (!nextImageUrl)
-      return { ok: false, message: de.admin.menu.errors.imageFailed };
-  }
   const admin = createAdminClient();
   const { error } = await admin
     .from("menu_items")
-    .update({ ...databaseItem(parsed.data), image_url: nextImageUrl })
+    .update(databaseItem(parsed.data))
     .eq("id", existing.id);
   if (error) {
-    if (image && nextImageUrl)
-      await removeImageIfUnused(nextImageUrl, existing.id);
     return {
       ok: false,
       message:
@@ -241,9 +180,6 @@ export async function updateItemAction(
           ? de.admin.menu.errors.duplicateItem
           : de.admin.menu.errors.failed,
     };
-  }
-  if (existing.image_url && existing.image_url !== nextImageUrl) {
-    await removeImageIfUnused(existing.image_url, existing.id);
   }
   await refreshMenu(existing.location_id);
   return { ok: true, message: de.admin.menu.itemSaved };

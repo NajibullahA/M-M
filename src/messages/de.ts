@@ -302,6 +302,26 @@ export const de = {
         deleteConfirm: "Diesen Artikel dauerhaft löschen?",
         back: "Zurück zur Speisekarte",
       },
+      image: {
+        choose: "Bild auswählen",
+        upload: "Bild hochladen",
+        uploading: "Bild wird hochgeladen …",
+        saved: "Das Produktbild wurde gespeichert.",
+        removed: "Das Produktbild wurde entfernt.",
+        remove: "Bild entfernen",
+        removeConfirm: "Dieses Produktbild entfernen?",
+        preview: "Vorschau des neuen Produktbilds",
+        saveItemFirst:
+          "Speichere den Artikel zuerst. Danach kannst du ein Produktbild hochladen.",
+        invalidType: "Bitte wähle ein JPEG-, PNG- oder WebP-Bild aus.",
+        tooLarge:
+          "Das verarbeitete Bild ist größer als 2 MB. Bitte wähle ein kleineres Bild.",
+        processingFailed:
+          "Das Bild konnte im Browser nicht verarbeitet werden.",
+        uploadFailed: "Der Upload zu Supabase Storage ist fehlgeschlagen.",
+        cleanupFailed:
+          "Der fehlgeschlagene Upload konnte nicht automatisch aufgeräumt werden.",
+      },
       groups: {
         title: "Optionsgruppen",
         add: "Optionsgruppe hinzufügen",
