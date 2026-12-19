@@ -11,10 +11,7 @@ import type { MenuActionResult } from "@/lib/admin/menu-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { de } from "@/messages/de";
 import { itemSchema } from "@/lib/admin/item-schema";
-import {
-  MENU_IMAGE_BUCKET,
-  pathFromPublicMenuImageUrl,
-} from "@/lib/storage/menu-images";
+import { removeMenuImageIfUnreferenced } from "@/lib/storage/menu-image-references";
 
 const idSchema = z.string().uuid();
 
@@ -68,18 +65,6 @@ async function validCategory(locationId: string, categoryId: string) {
     .eq("location_id", locationId)
     .maybeSingle();
   return Boolean(data);
-}
-
-async function removeImageIfUnused(publicUrl: string, excludedItemId: string) {
-  const admin = createAdminClient();
-  const { count } = await admin
-    .from("menu_items")
-    .select("id", { count: "exact", head: true })
-    .eq("image_url", publicUrl)
-    .neq("id", excludedItemId);
-  const path = pathFromPublicMenuImageUrl(publicUrl);
-  if ((count ?? 0) === 0 && path)
-    await admin.storage.from(MENU_IMAGE_BUCKET).remove([path]);
 }
 
 function databaseItem(value: z.infer<typeof itemSchema>) {
@@ -209,7 +194,10 @@ export async function deleteItemAction(itemId: string) {
     .delete()
     .eq("id", item.id);
   if (error) return;
-  if (item.image_url) await removeImageIfUnused(item.image_url, item.id);
+  if (item.image_url)
+    await removeMenuImageIfUnreferenced(createAdminClient(), item.image_url, {
+      itemId: item.id,
+    });
   await refreshMenu(item.location_id);
   redirect(`/admin/speisekarte?branch=${item.location_id}`);
 }

@@ -130,6 +130,7 @@ async function copyMenu(sourceLocationId: string, targetLocationId: string) {
     id: categoryIds.get(category.id)!,
     location_id: targetLocationId,
     name: category.name,
+    image_url: category.image_url,
     sort_order: category.sort_order,
     is_active: category.is_active,
   }));

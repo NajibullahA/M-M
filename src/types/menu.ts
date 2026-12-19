@@ -58,6 +58,7 @@ export type PublicMenuItem = {
 export type PublicMenuCategory = {
   id: string;
   name: string;
+  imageUrl: string | null;
   items: PublicMenuItem[];
 };
 

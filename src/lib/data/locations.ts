@@ -80,6 +80,7 @@ export const getLocationMenu = cache(
           `
             id,
             name,
+            image_url,
             sort_order,
             menu_items (
               id,
@@ -123,6 +124,7 @@ export const getLocationMenu = cache(
       const categories: PublicMenuCategory[] = data.map((category) => ({
         id: category.id,
         name: category.name,
+        imageUrl: category.image_url,
         items: category.menu_items.map((item) => ({
           id: item.id,
           itemNumber: item.item_number,

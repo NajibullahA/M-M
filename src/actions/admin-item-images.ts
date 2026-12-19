@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { canAccessBranch } from "@/lib/admin/permissions";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
+import { removeMenuImageIfUnreferenced } from "@/lib/storage/menu-image-references";
 import {
   isMenuImagePathForItem,
   MENU_IMAGE_BUCKET,
@@ -112,21 +113,6 @@ async function removeObject(
   if (error) throw error;
 }
 
-async function removeImageIfUnreferenced(
-  admin: ReturnType<typeof createAdminClient>,
-  imageUrl: string,
-  excludedItemId: string,
-) {
-  const { count, error } = await admin
-    .from("menu_items")
-    .select("id", { count: "exact", head: true })
-    .eq("image_url", imageUrl)
-    .neq("id", excludedItemId);
-  if (error) throw error;
-  if ((count ?? 0) === 0)
-    await removeObject(admin, pathFromPublicMenuImageUrl(imageUrl));
-}
-
 async function refreshImagePaths(
   admin: ReturnType<typeof createAdminClient>,
   locationId: string,
@@ -229,7 +215,9 @@ export async function saveItemImageAction(
   const oldPath = pathFromPublicMenuImageUrl(item.image_url);
   if (oldPath && oldPath !== parsedInput.path) {
     try {
-      await removeImageIfUnreferenced(admin, item.image_url!, item.id);
+      await removeMenuImageIfUnreferenced(admin, item.image_url!, {
+        itemId: item.id,
+      });
     } catch (error) {
       // Restore the old database reference and remove the new object so a
       // failed replacement cannot silently leave an orphaned file.
@@ -303,7 +291,9 @@ export async function removeItemImageAction(
   }
 
   try {
-    await removeImageIfUnreferenced(admin, item.image_url, item.id);
+    await removeMenuImageIfUnreferenced(admin, item.image_url, {
+      itemId: item.id,
+    });
   } catch (error) {
     const { error: rollbackError } = await admin
       .from("menu_items")

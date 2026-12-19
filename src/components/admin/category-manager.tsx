@@ -17,6 +17,7 @@ import {
   duplicateItemAction,
   toggleItemAvailabilityAction,
 } from "@/actions/admin-items";
+import { CategoryImageEditor } from "@/components/admin/item-image-editor";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatEuro } from "@/lib/money";
@@ -26,6 +27,7 @@ import { de } from "@/messages/de";
 type Category = {
   id: string;
   name: string;
+  image_url: string | null;
   sort_order: number;
   is_active: boolean;
   menu_items: Array<{
@@ -234,6 +236,23 @@ export function CategoryManager({
                 {de.admin.menu.addItem}
               </Link>
             </div>
+
+            <details
+              data-testid={`category-image-${category.id}`}
+              className="bg-cream mt-5 rounded-xl p-4"
+            >
+              <summary className="cursor-pointer font-black">
+                {de.admin.menu.categoryImage.title}
+              </summary>
+              <div className="mt-4">
+                <CategoryImageEditor
+                  imageUrl={category.image_url}
+                  categoryId={category.id}
+                  categoryName={category.name}
+                  locationId={locationId}
+                />
+              </div>
+            </details>
 
             <div className="mt-5 grid gap-3">
               {category.menu_items.length === 0 && (

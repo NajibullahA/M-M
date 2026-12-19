@@ -14,6 +14,7 @@ import {
   type MenuActionResult,
 } from "@/lib/admin/menu-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { removeMenuImageIfUnreferenced } from "@/lib/storage/menu-image-references";
 import { de } from "@/messages/de";
 
 const idSchema = z.string().uuid();
@@ -34,7 +35,7 @@ async function categoryWithAccess(categoryId: string) {
   const admin = createAdminClient();
   const { data } = await admin
     .from("categories")
-    .select("id,location_id")
+    .select("id,location_id,image_url")
     .eq("id", categoryId)
     .maybeSingle();
   if (!data || !(await requireLocationAccess(data.location_id))) return null;
@@ -193,6 +194,19 @@ export async function deleteCategoryAction(
     .delete()
     .eq("id", category.id);
   if (error) return { ok: false, message: de.admin.menu.errors.failed };
+  if (category.image_url) {
+    try {
+      await removeMenuImageIfUnreferenced(admin, category.image_url, {
+        categoryId: category.id,
+      });
+    } catch (cleanupError) {
+      console.error("admin_category_image_cleanup_failure", {
+        step: "Kategorie löschen",
+        categoryId: category.id,
+        error: cleanupError instanceof Error ? cleanupError.name : "UNKNOWN",
+      });
+    }
+  }
   await refreshMenu(category.location_id);
   return { ok: true };
 }

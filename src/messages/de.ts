@@ -324,6 +324,18 @@ export const de = {
         cleanupFailed:
           "Der fehlgeschlagene Upload konnte nicht automatisch aufgeräumt werden.",
       },
+      categoryImage: {
+        title: "Kategoriebild",
+        choose: "Kategoriebild auswählen",
+        hint: "Empfohlenes Seitenverhältnis: 1:1. JPG, PNG oder WebP; Ausgabe als WebP mit maximal 1600 px und 2 MB.",
+        preview: "Vorschau des neuen Kategoriebilds",
+        upload: "Bild hochladen",
+        uploading: "Bild wird hochgeladen …",
+        saved: "Das Kategoriebild wurde gespeichert.",
+        remove: "Bild entfernen",
+        removeConfirm: "Dieses Kategoriebild entfernen?",
+        removed: "Das Kategoriebild wurde entfernt.",
+      },
       groups: {
         title: "Optionsgruppen",
         add: "Optionsgruppe hinzufügen",

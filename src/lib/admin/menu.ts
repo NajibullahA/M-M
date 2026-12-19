@@ -7,7 +7,7 @@ export async function getAdminMenu(locationId: string) {
   const { data, error } = await admin
     .from("categories")
     .select(
-      "id,name,sort_order,is_active,menu_items(id,item_number,name,price_cents,deposit_cents,is_available,image_url,sort_order)",
+      "id,name,image_url,sort_order,is_active,menu_items(id,item_number,name,price_cents,deposit_cents,is_available,image_url,sort_order)",
     )
     .eq("location_id", locationId)
     .order("sort_order")

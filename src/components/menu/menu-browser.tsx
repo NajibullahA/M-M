@@ -415,9 +415,17 @@ export function MenuBrowser({
                 data-menu-category
                 className="scroll-mt-[calc(var(--public-header-height)+var(--category-bar-height)+1rem)]"
               >
-                <h2 className="text-3xl font-extrabold sm:text-4xl">
-                  {category.name}
-                </h2>
+                <div className="flex items-center gap-4">
+                  <MenuImage
+                    imageUrl={category.imageUrl}
+                    itemName={category.name}
+                    sizes="6rem"
+                    className="size-24 shrink-0 rounded-2xl"
+                  />
+                  <h2 className="text-3xl font-extrabold sm:text-4xl">
+                    {category.name}
+                  </h2>
+                </div>
                 <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {category.items.map((item) => productCard(item))}
                 </div>

@@ -7,9 +7,14 @@ import {
   removeItemImageAction,
   saveItemImageAction,
 } from "@/actions/admin-item-images";
+import {
+  removeCategoryImageAction,
+  saveCategoryImageAction,
+} from "@/actions/admin-category-images";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
+  buildMenuCategoryImagePath,
   buildMenuImagePath,
   MENU_IMAGE_BUCKET,
   MENU_IMAGE_MAX_EDGE,
@@ -106,17 +111,21 @@ function clientErrorCode(error: unknown) {
     : "UNKNOWN";
 }
 
-export function ItemImageEditor({
-  imageUrl,
-  itemId,
-  itemName,
-  locationId,
-}: {
+type MenuImageEditorProps = {
   imageUrl: string | null;
-  itemId?: string;
-  itemName: string;
+  name: string;
   locationId: string;
-}) {
+  target:
+    | { kind: "item"; itemId?: string }
+    | { kind: "category"; categoryId: string };
+};
+
+function MenuImageEditor({
+  imageUrl,
+  name,
+  locationId,
+  target,
+}: MenuImageEditorProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [processed, setProcessed] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -124,6 +133,10 @@ export function ItemImageEditor({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const isCategory = target.kind === "category";
+  const categoryId = target.kind === "category" ? target.categoryId : null;
+  const itemId = target.kind === "item" ? target.itemId : undefined;
+  const targetId = categoryId ?? itemId;
 
   useEffect(() => {
     return () => {
@@ -156,11 +169,17 @@ export function ItemImageEditor({
   }
 
   function upload() {
-    if (!itemId || !processed) return;
+    if (!targetId || !processed) return;
     startTransition(async () => {
       setMessage(null);
       setError(null);
-      const path = buildMenuImagePath(locationId, itemId, crypto.randomUUID());
+      const path = isCategory
+        ? buildMenuCategoryImagePath(
+            locationId,
+            categoryId!,
+            crypto.randomUUID(),
+          )
+        : buildMenuImagePath(locationId, targetId, crypto.randomUUID());
       let supabase: ReturnType<typeof createClient>;
       try {
         supabase = createClient();
@@ -177,7 +196,8 @@ export function ItemImageEditor({
         console.error("admin_menu_image_failure", {
           step: "Upload",
           code,
-          itemId,
+          targetId,
+          target: target.kind,
         });
         setError(
           `${de.admin.menu.image.uploadFailed} Fehler beim Schritt: Upload (Code ${code}).`,
@@ -185,9 +205,16 @@ export function ItemImageEditor({
         return;
       }
 
-      let result: Awaited<ReturnType<typeof saveItemImageAction>>;
+      let result:
+        | Awaited<ReturnType<typeof saveItemImageAction>>
+        | Awaited<ReturnType<typeof saveCategoryImageAction>>;
       try {
-        result = await saveItemImageAction({ itemId, path });
+        result = isCategory
+          ? await saveCategoryImageAction({
+              categoryId: categoryId!,
+              path,
+            })
+          : await saveItemImageAction({ itemId: targetId, path });
       } catch (actionError) {
         const code = clientErrorCode(actionError);
         const { error: cleanupError } = await supabase.storage
@@ -197,7 +224,8 @@ export function ItemImageEditor({
           step: "Speichern",
           code,
           cleanupCode: cleanupError ? clientErrorCode(cleanupError) : undefined,
-          itemId,
+          targetId,
+          target: target.kind,
         });
         setError(
           `${de.admin.menu.errors.imageFailed} Fehler beim Schritt: Speichern (Code ${code}).`,
@@ -212,7 +240,8 @@ export function ItemImageEditor({
           console.error("admin_menu_image_cleanup_failure", {
             step: result.step,
             code: clientErrorCode(cleanupError),
-            itemId,
+            targetId,
+            target: target.kind,
           });
         }
         setError(result.message);
@@ -227,19 +256,32 @@ export function ItemImageEditor({
   }
 
   function remove() {
-    if (!itemId || !window.confirm(de.admin.menu.image.removeConfirm)) return;
+    if (
+      !targetId ||
+      !window.confirm(
+        isCategory
+          ? de.admin.menu.categoryImage.removeConfirm
+          : de.admin.menu.image.removeConfirm,
+      )
+    )
+      return;
     startTransition(async () => {
       setMessage(null);
       setError(null);
-      let result: Awaited<ReturnType<typeof removeItemImageAction>>;
+      let result:
+        | Awaited<ReturnType<typeof removeItemImageAction>>
+        | Awaited<ReturnType<typeof removeCategoryImageAction>>;
       try {
-        result = await removeItemImageAction({ itemId });
+        result = isCategory
+          ? await removeCategoryImageAction({ categoryId: categoryId! })
+          : await removeItemImageAction({ itemId: targetId });
       } catch (actionError) {
         const code = clientErrorCode(actionError);
         console.error("admin_menu_image_failure", {
           step: "Speichern",
           code,
-          itemId,
+          targetId,
+          target: target.kind,
         });
         setError(
           `${de.admin.menu.errors.imageFailed} Fehler beim Schritt: Speichern (Code ${code}).`,
@@ -259,12 +301,24 @@ export function ItemImageEditor({
 
   return (
     <Card>
-      <h2 className="font-display text-3xl">{de.admin.menu.item.image}</h2>
+      <h2 className="font-display text-3xl">
+        {isCategory
+          ? de.admin.menu.categoryImage.title
+          : de.admin.menu.item.image}
+      </h2>
       {displayedUrl && (
-        <div className="relative mt-4 aspect-[4/3] w-full max-w-xl overflow-hidden rounded-2xl bg-white">
+        <div
+          className={`relative mt-4 w-full overflow-hidden rounded-2xl bg-white ${isCategory ? "aspect-square max-w-sm" : "aspect-[4/3] max-w-xl"}`}
+        >
           <Image
             src={displayedUrl}
-            alt={previewUrl ? de.admin.menu.image.preview : itemName}
+            alt={
+              previewUrl
+                ? isCategory
+                  ? de.admin.menu.categoryImage.preview
+                  : de.admin.menu.image.preview
+                : name
+            }
             fill
             unoptimized={Boolean(previewUrl)}
             sizes="(max-width: 640px) 100vw, 36rem"
@@ -272,10 +326,12 @@ export function ItemImageEditor({
           />
         </div>
       )}
-      {itemId ? (
+      {targetId ? (
         <>
           <label className="mt-4 grid gap-2 text-sm font-bold">
-            {de.admin.menu.image.choose}
+            {isCategory
+              ? de.admin.menu.categoryImage.choose
+              : de.admin.menu.image.choose}
             <input
               ref={inputRef}
               type="file"
@@ -286,7 +342,9 @@ export function ItemImageEditor({
             />
           </label>
           <p className="text-charcoal/55 mt-2 text-sm">
-            {de.admin.menu.item.imageHint}
+            {isCategory
+              ? de.admin.menu.categoryImage.hint
+              : de.admin.menu.item.imageHint}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button
@@ -295,12 +353,18 @@ export function ItemImageEditor({
               aria-disabled={!processed || pending}
             >
               {pending
-                ? de.admin.menu.image.uploading
-                : de.admin.menu.image.upload}
+                ? isCategory
+                  ? de.admin.menu.categoryImage.uploading
+                  : de.admin.menu.image.uploading
+                : isCategory
+                  ? de.admin.menu.categoryImage.upload
+                  : de.admin.menu.image.upload}
             </Button>
             {currentUrl && (
               <Button variant="danger" onClick={remove} disabled={pending}>
-                {de.admin.menu.image.remove}
+                {isCategory
+                  ? de.admin.menu.categoryImage.remove
+                  : de.admin.menu.image.remove}
               </Button>
             )}
           </div>
@@ -321,5 +385,47 @@ export function ItemImageEditor({
         </p>
       )}
     </Card>
+  );
+}
+
+export function ItemImageEditor({
+  imageUrl,
+  itemId,
+  itemName,
+  locationId,
+}: {
+  imageUrl: string | null;
+  itemId?: string;
+  itemName: string;
+  locationId: string;
+}) {
+  return (
+    <MenuImageEditor
+      imageUrl={imageUrl}
+      name={itemName}
+      locationId={locationId}
+      target={{ kind: "item", itemId }}
+    />
+  );
+}
+
+export function CategoryImageEditor({
+  imageUrl,
+  categoryId,
+  categoryName,
+  locationId,
+}: {
+  imageUrl: string | null;
+  categoryId: string;
+  categoryName: string;
+  locationId: string;
+}) {
+  return (
+    <MenuImageEditor
+      imageUrl={imageUrl}
+      name={categoryName}
+      locationId={locationId}
+      target={{ kind: "category", categoryId }}
+    />
   );
 }

@@ -6,6 +6,7 @@ import { PromoPoster } from "@/components/home/promo-poster";
 import { ArrowIcon, ClockIcon, PhoneIcon, StarIcon } from "@/components/icons";
 import { LocationCard } from "@/components/location-card";
 import { MenuBrowser } from "@/components/menu/menu-browser";
+import { MenuImage } from "@/components/menu/menu-image";
 import { Badge } from "@/components/ui/badge";
 import { buttonClassName } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -198,16 +199,12 @@ async function HomeContent() {
                   href={`/bestellen/${menu.location.slug}#category-${category.id}`}
                   className="group focus-visible:outline-ember bg-cream overflow-hidden rounded-3xl shadow-sm transition hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4"
                 >
-                  <div className="relative aspect-square overflow-hidden">
-                    <Image
-                      src="/placeholders/menu-item.svg"
-                      alt=""
-                      aria-hidden="true"
-                      fill
-                      sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 18rem"
-                      className="object-cover transition duration-300 group-hover:scale-105"
-                    />
-                  </div>
+                  <MenuImage
+                    imageUrl={category.imageUrl}
+                    itemName={category.name}
+                    sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 18rem"
+                    className="w-full"
+                  />
                   <h3 className="p-4 text-base font-extrabold sm:text-lg">
                     {category.name}
                   </h3>

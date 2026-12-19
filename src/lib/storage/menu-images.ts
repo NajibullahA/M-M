@@ -11,10 +11,22 @@ const pathSchema = z
   .regex(
     /^menu\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i,
   );
+const categoryPathSchema = z
+  .string()
+  .regex(
+    /^menu\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/categories\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i,
+  );
 
 export type MenuImagePath = {
   locationId: string;
   itemId: string;
+  objectId: string;
+  path: string;
+};
+
+export type MenuCategoryImagePath = {
+  locationId: string;
+  categoryId: string;
   objectId: string;
   path: string;
 };
@@ -26,6 +38,15 @@ export function buildMenuImagePath(
 ) {
   for (const value of [locationId, itemId, objectId]) uuid.parse(value);
   return `menu/${locationId}/${itemId}/${objectId}.webp`;
+}
+
+export function buildMenuCategoryImagePath(
+  locationId: string,
+  categoryId: string,
+  objectId: string,
+) {
+  for (const value of [locationId, categoryId, objectId]) uuid.parse(value);
+  return `menu/${locationId}/categories/${categoryId}/${objectId}.webp`;
 }
 
 export function parseMenuImagePath(value: unknown): MenuImagePath | null {
@@ -48,6 +69,33 @@ export function isMenuImagePathForItem(
   const parsed = parseMenuImagePath(path);
   return Boolean(
     parsed && parsed.locationId === locationId && parsed.itemId === itemId,
+  );
+}
+
+export function parseMenuCategoryImagePath(
+  value: unknown,
+): MenuCategoryImagePath | null {
+  const parsed = categoryPathSchema.safeParse(value);
+  if (!parsed.success) return null;
+  const [, locationId, , categoryId, filename] = parsed.data.split("/");
+  return {
+    locationId,
+    categoryId,
+    objectId: filename.slice(0, -5),
+    path: parsed.data,
+  };
+}
+
+export function isMenuImagePathForCategory(
+  path: unknown,
+  locationId: string,
+  categoryId: string,
+) {
+  const parsed = parseMenuCategoryImagePath(path);
+  return Boolean(
+    parsed &&
+    parsed.locationId === locationId &&
+    parsed.categoryId === categoryId,
   );
 }
 

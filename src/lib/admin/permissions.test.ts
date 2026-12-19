@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   canAccessAdmin,
   canAccessBranch,
+  canManageBranchContent,
   canManageOwnersOnly,
   validateBranchSelection,
 } from "./permissions";
@@ -21,6 +22,19 @@ describe("admin permissions", () => {
     expect(validateBranchSelection("manager", ["branch-a"], "branch-b")).toBe(
       "branch-a",
     );
+  });
+
+  it("applies branch permissions to category image ownership", () => {
+    expect(
+      canManageBranchContent("manager", ["location-a"], "location-a"),
+    ).toBe(true);
+    expect(
+      canManageBranchContent("manager", ["location-a"], "location-b"),
+    ).toBe(false);
+    expect(canManageBranchContent("owner", [], "location-b")).toBe(true);
+    expect(
+      canManageBranchContent("customer", ["location-a"], "location-a"),
+    ).toBe(false);
   });
 
   it("allows owners to select every branch or all branches", () => {

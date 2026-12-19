@@ -18,7 +18,7 @@ export function MenuImage({
   return (
     <div
       className={cn(
-        "bg-cream-dark relative aspect-square w-full overflow-hidden",
+        "bg-cream-dark relative aspect-square overflow-hidden",
         className,
       )}
     >

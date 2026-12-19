@@ -18,6 +18,17 @@ export function canAccessBranch(
   return role === "owner" || accessibleLocationIds.includes(locationId);
 }
 
+export function canManageBranchContent(
+  role: AppRole,
+  accessibleLocationIds: readonly string[],
+  locationId: string,
+) {
+  return (
+    role === "owner" ||
+    (role === "manager" && accessibleLocationIds.includes(locationId))
+  );
+}
+
 export function validateBranchSelection(
   role: AppRole,
   accessibleLocationIds: readonly string[],
