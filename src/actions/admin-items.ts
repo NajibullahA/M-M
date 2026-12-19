@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireLocationAccess } from "@/lib/admin/context";
+import type { ItemActionState } from "@/lib/admin/item-action-state";
 import { parseEuroCents } from "@/lib/admin/money";
 import type { MenuActionResult } from "@/lib/admin/menu-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -16,12 +17,6 @@ import {
 } from "@/lib/storage/menu-images";
 
 const idSchema = z.string().uuid();
-
-type ItemActionState = MenuActionResult & {
-  fieldErrors?: Record<string, string[]>;
-};
-
-export const initialItemActionState: ItemActionState = { ok: true };
 
 function parseItemForm(formData: FormData) {
   const priceCents = parseEuroCents(String(formData.get("price") ?? ""));

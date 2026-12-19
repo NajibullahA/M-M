@@ -7,16 +7,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { addressSchema, profileSchema } from "@/lib/account/schemas";
+import type { AccountActionState } from "@/lib/account/action-state";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export type AccountActionState = {
-  status: "idle" | "success" | "error";
-  error?: "invalid" | "failed" | "unauthorized" | "confirmedEmailRequired";
-};
-
-export const initialAccountActionState: AccountActionState = { status: "idle" };
+export type { AccountActionState } from "@/lib/account/action-state";
 
 function formValues(formData: FormData) {
   return Object.fromEntries(formData.entries());

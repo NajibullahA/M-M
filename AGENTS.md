@@ -35,6 +35,7 @@
 - Validate all input with Zod.
 - Keep code small, typed, and commented where logic is non-obvious.
 - Keep each commit focused on one feature.
+- Files with a file-level or inline `"use server"` directive export only async functions; constants, schemas, and initial state objects live in separate modules without the directive. Type-only exports are allowed.
 
 ## Menu and ordering rules
 

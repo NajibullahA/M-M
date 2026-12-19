@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
-import {
-  createItemAction,
-  initialItemActionState,
-  updateItemAction,
-} from "@/actions/admin-items";
+import { createItemAction, updateItemAction } from "@/actions/admin-items";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { ItemImageEditor } from "@/components/admin/item-image-editor";
 import { Card } from "@/components/ui/card";
@@ -16,6 +12,7 @@ import { ALLERGEN_LEGEND } from "@/config/allergens";
 import { euroInputValue } from "@/lib/admin/money";
 import { parseEuroCents } from "@/lib/admin/money";
 import { itemSchema } from "@/lib/admin/item-schema";
+import { initialItemActionState } from "@/lib/admin/item-action-state";
 import { de } from "@/messages/de";
 
 type ItemValue = {

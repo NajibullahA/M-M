@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run check:actions && next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "npm run check:actions && eslint",
+    "check:actions": "node scripts/check-use-server-exports.mjs",
     "test": "vitest run src",
     "test:e2e": "playwright test",
     "format": "prettier --write .",

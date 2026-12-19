@@ -5,17 +5,19 @@ import { useActionState, useState, useTransition } from "react";
 import {
   deleteAccountAction,
   deleteAddressAction,
-  initialAccountActionState,
   linkGuestOrdersAction,
   saveAddressAction,
   setDefaultAddressAction,
   updateProfileAction,
-  type AccountActionState,
 } from "@/actions/account";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { addressSchema, profileSchema } from "@/lib/account/schemas";
+import {
+  initialAccountActionState,
+  type AccountActionState,
+} from "@/lib/account/action-state";
 import { formatPhone } from "@/lib/phone";
 import { de } from "@/messages/de";
 
