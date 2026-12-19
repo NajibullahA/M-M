@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/datenschutz",
     "/agb",
     "/allergene",
+    "/lieferung",
   ];
   return [
     ...paths.map((path) => ({

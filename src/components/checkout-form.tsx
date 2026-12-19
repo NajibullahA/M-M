@@ -242,6 +242,13 @@ export function CheckoutForm({
                   >
                     {formatPhone(location.phone)}
                   </a>
+                  <span aria-hidden="true"> · </span>
+                  <Link
+                    className="text-ember font-bold underline"
+                    href="/lieferung"
+                  >
+                    {de.ordering.checkout.deliveryInfo}
+                  </Link>
                 </p>
               )}
             </div>

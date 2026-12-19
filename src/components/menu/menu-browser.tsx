@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { z } from "zod";
 
 import { calculateMenuItemPrice } from "@/actions/menu";
 import { CartAddedToast } from "@/components/cart-added-toast";
+import { MenuImage } from "@/components/menu/menu-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -44,22 +44,6 @@ function selectionHint(group: MenuOptionGroup) {
     .replace("{max}", String(group.maxSelect));
 }
 
-function ItemImage({ item }: { item: PublicMenuItem }) {
-  if (!item.imageUrl) return null;
-
-  return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden">
-      <Image
-        src={item.imageUrl}
-        alt={item.name}
-        fill
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 24rem"
-        className="object-cover"
-      />
-    </div>
-  );
-}
-
 function itemLabel(item: PublicMenuItem) {
   return item.itemNumber ? `${item.itemNumber} · ${item.name}` : item.name;
 }
@@ -93,9 +77,13 @@ function initialSelections(item: PublicMenuItem) {
 export function MenuBrowser({
   categories,
   locationId,
+  featuredItems = [],
+  mode = "full",
 }: {
   categories: PublicMenuCategory[];
   locationId: string;
+  featuredItems?: PublicMenuItem[];
+  mode?: "full" | "featured";
 }) {
   const [activeItem, setActiveItem] = useState<PublicMenuItem | null>(null);
   const [selections, setSelections] = useState<Record<string, string[]>>({});
@@ -104,6 +92,9 @@ export function MenuBrowser({
   const [invalidGroups, setInvalidGroups] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [toastKey, setToastKey] = useState<number | null>(null);
+  const [activeCategoryId, setActiveCategoryId] = useState(
+    categories[0]?.id ?? "",
+  );
   const [livePrice, setLivePrice] = useState<{
     key: string;
     subtotalCents: number;
@@ -117,6 +108,31 @@ export function MenuBrowser({
     : "";
   const currentPrice = livePrice?.key === priceKey ? livePrice : null;
   const priceFailed = priceErrorKey === priceKey;
+
+  useEffect(() => {
+    if (mode !== "full") return;
+    const sections = categories
+      .map((category) => document.getElementById(`category-${category.id}`))
+      .filter((section): section is HTMLElement => section !== null);
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (left, right) =>
+              left.boundingClientRect.top - right.boundingClientRect.top,
+          )[0];
+        if (visible?.target.id) {
+          setActiveCategoryId(visible.target.id.replace("category-", ""));
+        }
+      },
+      { rootMargin: "-150px 0px -65% 0px", threshold: [0, 0.1] },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [categories, mode]);
 
   useEffect(() => {
     if (!activeItem || !activeItem.isAvailable) {
@@ -246,113 +262,193 @@ export function MenuBrowser({
     }
   }
 
-  return (
-    <>
-      <nav
-        aria-label={de.ordering.menu.eyebrow}
-        className="border-charcoal/10 bg-cream/95 sticky top-[6.6rem] z-20 -mx-4 overflow-x-auto border-y px-4 py-3 backdrop-blur-md md:top-[4.5rem] md:mx-0 md:rounded-2xl md:border"
-      >
-        <div className="flex w-max gap-2">
-          {categories.map((category) => (
-            <a
-              key={category.id}
-              href={`#category-${category.id}`}
-              className="hover:bg-sun focus-visible:outline-ember rounded-full bg-white px-4 py-2 text-sm font-bold shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              {category.name}
-            </a>
-          ))}
-        </div>
-      </nav>
+  function scrollToCategory(
+    event: MouseEvent<HTMLAnchorElement>,
+    categoryId: string,
+  ) {
+    event.preventDefault();
+    const target = document.getElementById(`category-${categoryId}`);
+    if (!target) return;
+    target.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+    history.replaceState(null, "", `#category-${categoryId}`);
+    setActiveCategoryId(categoryId);
+  }
 
-      <div className="mt-10 grid gap-14">
-        {categories.map((category) => (
-          <section
-            key={category.id}
-            id={`category-${category.id}`}
-            className="scroll-mt-44 md:scroll-mt-32"
-          >
-            <h2 className="font-display text-4xl sm:text-5xl">
-              {category.name}
-            </h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {category.items.map((item) => (
-                <Card
-                  key={item.id}
-                  className={`overflow-hidden p-0 ${item.isAvailable ? "" : "opacity-65"}`}
+  function productCard(item: PublicMenuItem, featured = false) {
+    return (
+      <Card
+        key={item.id}
+        className={`group bg-charcoal relative aspect-square min-w-0 overflow-hidden p-0 text-white transition ${
+          featured
+            ? "w-[78vw] max-w-80 snap-start sm:w-72 lg:w-auto lg:max-w-none"
+            : ""
+        } ${item.isAvailable ? "hover:-translate-y-1 hover:shadow-xl" : "opacity-60"}`}
+      >
+        <MenuImage
+          imageUrl={item.imageUrl}
+          itemName={item.name}
+          className="absolute inset-0 h-full"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 via-55% to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 grid gap-2 p-4 pr-14 sm:p-5 sm:pr-16">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="text-base leading-snug font-extrabold sm:text-lg">
+              {itemLabel(item)}
+            </h3>
+            <span className="text-sun shrink-0 font-extrabold">
+              {formatEuro(item.priceCents)}
+            </span>
+          </div>
+          {item.description && (
+            <p className="line-clamp-2 text-sm leading-5 text-white/80">
+              {item.description}
+            </p>
+          )}
+          {item.depositCents > 0 && (
+            <p className="text-xs font-bold text-white/75">
+              + {formatEuro(item.depositCents)} {de.ordering.item.deposit}
+            </p>
+          )}
+          {item.allergens && item.allergens.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {item.allergens.map((allergen) => (
+                <Badge
+                  key={allergen}
+                  className="bg-cream text-charcoal normal-case"
                 >
-                  <ItemImage item={item} />
-                  <div className="grid gap-3 p-5">
-                    <div className="flex items-start justify-between gap-4">
-                      <h3 className="text-lg font-black">{itemLabel(item)}</h3>
-                      <span className="text-ember shrink-0 font-black">
-                        {formatEuro(item.priceCents)}
-                      </span>
-                    </div>
-                    {item.description && (
-                      <p className="text-charcoal/60 line-clamp-3 text-sm leading-6">
-                        {item.description}
-                      </p>
-                    )}
-                    {item.depositCents > 0 && (
-                      <p className="text-charcoal/55 text-xs font-bold">
-                        + {formatEuro(item.depositCents)}{" "}
-                        {de.ordering.item.deposit}
-                      </p>
-                    )}
-                    {item.allergens && item.allergens.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {item.allergens.map((allergen) => (
-                          <Badge
-                            key={allergen}
-                            className="bg-charcoal/8 normal-case"
-                          >
-                            {allergen}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                    {!item.isAvailable && (
-                      <p className="text-ember-dark text-sm font-bold">
-                        {de.ordering.menu.unavailable}
-                      </p>
-                    )}
-                    <Button
-                      variant="secondary"
-                      className="mt-1 w-full"
-                      onClick={() => openItem(item)}
-                    >
-                      {de.ordering.menu.openItem}
-                    </Button>
-                  </div>
-                </Card>
+                  {allergen}
+                </Badge>
               ))}
             </div>
-          </section>
-        ))}
-      </div>
-
-      {(() => {
-        const codes = Array.from(
-          new Set(
-            categories.flatMap((category) =>
-              category.items.flatMap((item) => item.allergens ?? []),
-            ),
-          ),
-        ).filter((code): code is AllergenCode => code in ALLERGEN_LEGEND);
-        if (codes.length === 0) return null;
-        return (
-          <aside className="border-charcoal/10 text-charcoal/65 mt-12 rounded-2xl border bg-white p-5 text-sm">
-            <h2 className="font-black">{de.ordering.menu.allergenLegend}</h2>
-            <p className="mt-2 leading-6">
-              {codes.map(
-                (code, index) =>
-                  `${index > 0 ? " · " : ""}${code} = ${ALLERGEN_LEGEND[code]}`,
-              )}
+          )}
+          {!item.isAvailable && (
+            <p className="text-sun text-sm font-bold">
+              {de.ordering.menu.unavailable}
             </p>
-          </aside>
-        );
-      })()}
+          )}
+          {item.isAvailable && (
+            <span
+              aria-hidden="true"
+              className="bg-ember text-cream absolute right-4 bottom-4 grid size-10 place-items-center rounded-full text-2xl font-bold shadow-md transition group-hover:scale-105"
+            >
+              +
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-label={de.ordering.menu.openItem}
+          disabled={!item.isAvailable}
+          onClick={() => openItem(item)}
+          className="focus-visible:outline-ember absolute inset-0 rounded-[1.75rem] focus-visible:outline-3 focus-visible:outline-offset-[-3px] disabled:cursor-not-allowed"
+        />
+      </Card>
+    );
+  }
+
+  return (
+    <>
+      {featuredItems.length > 0 && (
+        <section
+          aria-labelledby={mode === "full" ? "featured-title" : undefined}
+        >
+          {mode === "full" && (
+            <h2
+              id="featured-title"
+              className="mb-6 text-3xl font-extrabold sm:text-4xl"
+            >
+              {de.home.featured.title}
+            </h2>
+          )}
+          <div
+            data-testid="featured-menu-items"
+            className="grid snap-x snap-mandatory auto-cols-max grid-flow-col gap-4 overflow-x-auto px-1 pb-5 lg:grid-flow-row lg:grid-cols-4 lg:overflow-visible"
+          >
+            {featuredItems.map((item) => productCard(item, true))}
+          </div>
+        </section>
+      )}
+
+      {mode === "full" && (
+        <>
+          <div className="border-charcoal/10 bg-cream sticky top-[var(--public-header-height)] z-30 -mx-4 mt-8 border-y md:mx-0 md:rounded-2xl md:border">
+            <nav
+              aria-label={de.ordering.menu.eyebrow}
+              data-testid="category-navigation"
+              className="relative [scrollbar-width:none] overflow-x-auto px-4 py-3 [&::-webkit-scrollbar]:hidden"
+            >
+              <div className="flex w-max gap-2 pr-7">
+                {categories.map((category) => {
+                  const active = activeCategoryId === category.id;
+                  return (
+                    <a
+                      key={category.id}
+                      href={`#category-${category.id}`}
+                      aria-current={active ? "true" : undefined}
+                      onClick={(event) => scrollToCategory(event, category.id)}
+                      className={`focus-visible:outline-ember rounded-full px-4 py-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                        active
+                          ? "bg-charcoal text-cream"
+                          : "hover:bg-sun bg-white"
+                      }`}
+                    >
+                      {category.name}
+                    </a>
+                  );
+                })}
+              </div>
+            </nav>
+            <div className="from-cream pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r to-transparent" />
+            <div className="from-cream pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l to-transparent" />
+          </div>
+
+          <div className="mt-10 grid gap-16">
+            {categories.map((category) => (
+              <section
+                key={category.id}
+                id={`category-${category.id}`}
+                data-menu-category
+                className="scroll-mt-[calc(var(--public-header-height)+var(--category-bar-height)+1rem)]"
+              >
+                <h2 className="text-3xl font-extrabold sm:text-4xl">
+                  {category.name}
+                </h2>
+                <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {category.items.map((item) => productCard(item))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </>
+      )}
+
+      {mode === "full" &&
+        (() => {
+          const codes = Array.from(
+            new Set(
+              categories.flatMap((category) =>
+                category.items.flatMap((item) => item.allergens ?? []),
+              ),
+            ),
+          ).filter((code): code is AllergenCode => code in ALLERGEN_LEGEND);
+          if (codes.length === 0) return null;
+          return (
+            <aside className="border-charcoal/10 text-charcoal/65 mt-12 rounded-2xl border bg-white p-5 text-sm">
+              <h2 className="font-black">{de.ordering.menu.allergenLegend}</h2>
+              <p className="mt-2 leading-6">
+                {codes.map(
+                  (code, index) =>
+                    `${index > 0 ? " · " : ""}${code} = ${ALLERGEN_LEGEND[code]}`,
+                )}
+              </p>
+            </aside>
+          );
+        })()}
 
       {activeItem && (
         <Dialog

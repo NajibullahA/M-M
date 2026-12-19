@@ -17,7 +17,10 @@ function supabaseImagePatterns() {
 }
 
 const nextConfig: NextConfig = {
-  images: { remotePatterns: supabaseImagePatterns() },
+  images: {
+    remotePatterns: supabaseImagePatterns(),
+    formats: ["image/avif", "image/webp"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

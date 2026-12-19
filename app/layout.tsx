@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, Manrope } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Suspense } from "react";
 
 import { Footer } from "@/components/footer";
@@ -11,16 +11,9 @@ import { de } from "@/messages/de";
 
 import "./globals.css";
 
-const bodyFont = Manrope({
-  variable: "--font-manrope",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const headingFont = Bebas_Neue({
-  variable: "--font-bebas",
-  subsets: ["latin"],
-  weight: "400",
   display: "swap",
 });
 
@@ -87,7 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="de"
       data-scroll-behavior="smooth"
-      className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}
+      className={`${inter.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a

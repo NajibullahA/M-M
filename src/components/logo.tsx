@@ -15,12 +15,12 @@ export function Logo({ inverse = false }: { inverse?: boolean }) {
         inverse && "focus-visible:ring-offset-charcoal",
       )}
     >
-      <span className="bg-ember font-display grid size-11 -rotate-3 place-items-center rounded-xl text-2xl leading-none text-white shadow-[3px_3px_0_var(--color-sun)] transition-transform group-hover:rotate-0">
+      <span className="bg-ember grid size-11 -rotate-3 place-items-center rounded-xl text-xl leading-none font-extrabold text-white shadow-[3px_3px_0_var(--color-sun)] transition-transform group-hover:rotate-0">
         {brandMark}
       </span>
       <span
         className={cn(
-          "font-display text-2xl leading-none tracking-wide",
+          "text-xl leading-none font-extrabold max-[359px]:hidden",
           inverse ? "text-cream" : "text-charcoal",
         )}
       >

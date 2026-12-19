@@ -7,6 +7,8 @@ import { MenuBrowser } from "@/components/menu/menu-browser";
 import { DeliveryContact } from "@/components/delivery-contact";
 import { Badge } from "@/components/ui/badge";
 import { getLocationMenu } from "@/lib/data/locations";
+import { getHomeFeatured } from "@/lib/data/home-featured";
+import { formatEuro } from "@/lib/money";
 import { getOpeningStatus } from "@/lib/opening-hours";
 import { de } from "@/messages/de";
 import { siteConfig } from "@/config/site";
@@ -78,6 +80,7 @@ async function MenuContent({
   const slug = (await params)["location-slug"];
   const menu = await getLocationMenu(slug);
   if (!menu) notFound();
+  const featured = getHomeFeatured(menu);
 
   const opening = getOpeningStatus(menu.location.openingHours);
   const canOrder = opening.isOpen && menu.location.acceptsOrders;
@@ -112,7 +115,7 @@ async function MenuContent({
           __html: JSON.stringify(restaurantJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <section className="border-charcoal/10 border-b bg-white/45 py-10 sm:py-14">
+      <section className="border-charcoal/10 border-b bg-white py-9 sm:py-12">
         <div className="site-container">
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div>
@@ -129,7 +132,7 @@ async function MenuContent({
                   </Badge>
                 )}
               </div>
-              <h1 className="font-display mt-4 text-5xl leading-none sm:text-6xl">
+              <h1 className="mt-4 text-4xl font-extrabold sm:text-5xl">
                 {menu.location.name}
               </h1>
               <p className="text-charcoal/60 mt-3 text-sm">
@@ -151,21 +154,26 @@ async function MenuContent({
                     {" "}
                     {de.ordering.service.minimumOrder.replace(
                       "{amount}",
-                      new Intl.NumberFormat("de-DE", {
-                        style: "currency",
-                        currency: "EUR",
-                      }).format(menu.location.minOrderCents / 100),
+                      formatEuro(menu.location.minOrderCents),
                     )}
                   </>
                 )}
               </p>
             </div>
-            <Link
-              href="/bestellen?wechseln=1"
-              className="border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-ember rounded-full border-2 px-4 py-2 text-sm font-black transition focus-visible:outline-2 focus-visible:outline-offset-4"
-            >
-              {de.ordering.menu.changeLocation}
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/lieferung"
+                className="text-ember focus-visible:outline-ember rounded-sm px-1 py-2 text-sm font-bold underline underline-offset-4 focus-visible:outline-2"
+              >
+                {de.nav.deliveryInfo}
+              </Link>
+              <Link
+                href="/bestellen?wechseln=1"
+                className="border-charcoal hover:bg-charcoal hover:text-cream focus-visible:outline-ember rounded-full border-2 px-4 py-2 text-sm font-black transition focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                {de.ordering.menu.changeLocation}
+              </Link>
+            </div>
           </div>
 
           {!canOrder && (
@@ -196,6 +204,7 @@ async function MenuContent({
           <MenuBrowser
             categories={menu.categories}
             locationId={menu.location.id}
+            featuredItems={featured.items}
           />
         )}
       </div>

@@ -9,6 +9,7 @@ import { de } from "@/messages/de";
 import { CookieSettingsButton } from "@/components/cookie-consent";
 
 const legalLinks = [
+  { href: "/lieferung", label: de.links.delivery },
   { href: "/impressum", label: de.links.impressum },
   { href: "/datenschutz", label: de.links.datenschutz },
   { href: "/agb", label: de.links.agb },
@@ -40,7 +41,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="font-display text-orange text-xl tracking-wide">
+          <h2 className="font-display text-orange text-xl">
             {de.footer.contact}
           </h2>
           <address className="text-cream/75 mt-4 grid gap-2 text-sm leading-6 not-italic">
@@ -55,7 +56,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="font-display text-orange text-xl tracking-wide">
+          <h2 className="font-display text-orange text-xl">
             {de.footer.legal}
           </h2>
           <nav aria-label={de.footer.legal} className="mt-4 grid gap-2 text-sm">

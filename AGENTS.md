@@ -43,7 +43,7 @@
 - When allergens are `NULL`, render no allergen label, placeholder, or allergen-free claim.
 - Use `locations.halal` as the sole source for public Halal badges and structured data.
 - Use the flat delivery fee from `locations.delivery_fee_cents`. Delivery is unrestricted when a location has no `delivery_zones` rows; only apply zone rules when rows exist.
-- Render items without images as clean typographic cards without reserved image space or broken-image placeholders.
+- Render items without images with the local square brand placeholder through the shared `MenuImage` component; never show a broken-image state.
 - Extras and dips are standalone menu items as well as add-on options where configured.
 - Show `item_number` before item names in the storefront and on kitchen tickets.
 
@@ -55,6 +55,14 @@
 - Size overlays with `100dvh`, keep long content internally scrollable, and keep footer actions visible with mobile safe-area padding.
 - Use a full-width sheet on phones and a right-side panel of roughly 28–32rem for drawers on larger screens.
 - Prevent horizontal overflow and respect `prefers-reduced-motion`.
+
+## Design system
+
+- Use self-hosted Inter from `next/font` as the single font family. Body copy starts at 16px with comfortable line height; headings use weights 700–800 and normal letter spacing.
+- Keep the existing cream, charcoal, ember, orange, sun, and leaf design tokens as the only brand palette.
+- Customer menu and featured-product cards use a stable 1:1 image area through the shared `MenuImage` component. Real images use the item name as alt text; the local placeholder is decorative.
+- Configure homepage featured item numbers and the optional promo poster only in `src/config/home-featured.ts`; read them through `getHomeFeatured()`.
+- Keep the public header and category-bar offsets in the shared CSS variables. Menu sections must use their combined offset so anchor targets remain visible.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

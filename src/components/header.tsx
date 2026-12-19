@@ -2,11 +2,12 @@ import Link from "next/link";
 
 import { logoutAction } from "@/actions/auth";
 import { CartDrawer } from "@/components/cart-drawer";
-import { UserIcon } from "@/components/icons";
+import { PhoneIcon, UserIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import type { AppRole } from "@/lib/auth/guards";
 import { de } from "@/messages/de";
+import { siteConfig } from "@/config/site";
 
 type HeaderAuth = {
   email: string;
@@ -14,9 +15,8 @@ type HeaderAuth = {
 } | null;
 
 const baseNavItems = [
-  { href: "/", label: de.nav.home },
-  { href: "/#ueber-uns", label: de.nav.about },
-  { href: "/#standort", label: de.nav.location },
+  { href: "/bestellen", label: de.nav.menu },
+  { href: "/lieferung", label: de.nav.deliveryInfo },
 ];
 
 const iconLinkClass =
@@ -62,6 +62,13 @@ export function Header({ auth = null }: { auth?: HeaderAuth }) {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <a
+            href={siteConfig.phone.href}
+            aria-label={`${de.footer.contact}: ${siteConfig.phone.display}`}
+            className={`${iconLinkClass} px-2 md:hidden`}
+          >
+            <PhoneIcon className="size-5" />
+          </a>
           <CartDrawer className={iconLinkClass} />
 
           {auth ? (
@@ -135,14 +142,6 @@ export function Header({ auth = null }: { auth?: HeaderAuth }) {
             {item.label}
           </Link>
         ))}
-        {!auth && (
-          <Link
-            href="/register"
-            className="text-charcoal/75 focus-visible:outline-ember min-h-10 shrink-0 rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden"
-          >
-            {de.nav.register}
-          </Link>
-        )}
       </nav>
     </header>
   );

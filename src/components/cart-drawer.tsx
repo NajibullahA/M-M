@@ -108,6 +108,13 @@ export function CartDrawer({ className }: { className: string }) {
       >
         {de.ordering.cart.continueShopping}
       </Button>
+      <Link
+        href="/lieferung"
+        onClick={() => setOpen(false)}
+        className="text-ember focus-visible:outline-ember mx-auto rounded-sm text-sm font-bold underline underline-offset-4 focus-visible:outline-2"
+      >
+        {de.nav.deliveryInfo}
+      </Link>
     </div>
   );
 

@@ -1,11 +1,12 @@
 import Link from "next/link";
 
 import { DeliveryContact } from "@/components/delivery-contact";
-import { ArrowIcon, ClockIcon, PinIcon } from "@/components/icons";
+import { ArrowIcon, ClockIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getOpeningStatus } from "@/lib/opening-hours";
+import { formatPhone, phoneHref } from "@/lib/phone";
 import { de } from "@/messages/de";
 import type { PublicLocation } from "@/types/menu";
 
@@ -22,7 +23,7 @@ function nextOpeningLabel(location: PublicLocation) {
   return `${de.ordering.status.nextOpening} ${day}, ${nextOpening.time} ${de.ordering.hours.timeSuffix}`;
 }
 
-function WeeklyHours({ location }: { location: PublicLocation }) {
+export function WeeklyHours({ location }: { location: PublicLocation }) {
   const weekdays = [1, 2, 3, 4, 5, 6, 0] as const;
 
   return (
@@ -82,7 +83,7 @@ export function LocationCard({
     <Card className="flex h-full flex-col gap-5 p-6 sm:p-7">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-display text-3xl leading-none">
+          <h3 className="text-2xl leading-tight font-extrabold">
             {location.name}
           </h3>
           <address className="text-charcoal/65 mt-3 flex gap-2 text-sm leading-6 not-italic">
@@ -107,6 +108,28 @@ export function LocationCard({
           {nextOpeningLabel(location)}
         </p>
       )}
+
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
+        {location.phone && (
+          <a
+            href={phoneHref(location.phone)}
+            className="text-ember focus-visible:outline-ember inline-flex items-center gap-2 rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <PhoneIcon className="size-4" />
+            {formatPhone(location.phone)}
+          </a>
+        )}
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+            `${location.addressLine1}, ${location.postalCode} ${location.city}`,
+          )}`}
+          target="_blank"
+          rel="noreferrer"
+          className="text-ember focus-visible:outline-ember rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          {de.home.location.route}
+        </a>
+      </div>
 
       <div className="flex flex-wrap gap-2">
         {location.halal && (

@@ -51,6 +51,8 @@ export const de = {
     home: "Start",
     about: "Über uns",
     location: "Standort",
+    menu: "Speisekarte",
+    deliveryInfo: "Lieferinfo",
     account: "Anmelden",
     register: "Registrieren",
     admin: "Admin",
@@ -572,6 +574,16 @@ export const de = {
       local: "Aus Mengede",
       bold: "Voller Geschmack",
     },
+    featured: {
+      eyebrow: "Unsere Auswahl",
+      title: "Beliebt",
+      allItems: "Alle Burger ansehen",
+      posterPlaceholder: "Platz für Aktionen, Neuigkeiten und Angebote",
+    },
+    categories: {
+      eyebrow: "Wonach ist dir?",
+      title: "Speisekarte entdecken",
+    },
     location: {
       eyebrow: "Hier findest du uns",
       title: "Unsere Filialen",
@@ -608,6 +620,9 @@ export const de = {
     service: {
       pickup: "Abholung",
       delivery: "Lieferung",
+      pickupAvailable: "Abholung verfügbar",
+      pickupUnavailable: "Abholung derzeit nicht verfügbar",
+      deliveryUnavailable: "Lieferung derzeit nicht verfügbar",
       halal: "Halal",
       deliveryQuestion: "Fragen zur Lieferung? Rufen Sie uns an.",
       deliveryFee: "Liefergebühr: {fee}",
@@ -711,6 +726,7 @@ export const de = {
       postalCode: "Postleitzahl",
       city: "Ort",
       deliveryQuestion: "Fragen zur Lieferung?",
+      deliveryInfo: "Mehr zu Lieferung, Gebühr und Mindestbestellwert",
       pickupTime: "Abholzeit",
       asap: "So schnell wie möglich",
       notes: "Hinweise zur Bestellung (optional)",
@@ -761,6 +777,19 @@ export const de = {
     contact: "Kontakt",
     legal: "Rechtliches",
     copyright: "Alle Rechte vorbehalten.",
+  },
+  delivery: {
+    eyebrow: "Abholung & Lieferung",
+    title: "Lieferinfo",
+    description:
+      "Hier findest du die aktuell hinterlegten Informationen für deine Bestellung.",
+    branch: "Filiale",
+    areaTitle: "Liefergebiet",
+    unrestricted:
+      "Liefergebiet und Lieferzeit bitte telefonisch erfragen: {phone}",
+    zones: "Lieferung ist für folgende Postleitzahlen hinterlegt: {zones}",
+    halalNote: "Diese Filiale ist als Halal gekennzeichnet.",
+    call: "Restaurant anrufen",
   },
   consent: {
     title: "Cookie-Einstellungen",
@@ -813,5 +842,6 @@ export const de = {
     datenschutz: "Datenschutz",
     agb: "AGB",
     allergene: "Allergene",
+    delivery: "Lieferinfo",
   },
 } as const;

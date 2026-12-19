@@ -168,3 +168,21 @@ export const getLocationMenu = cache(
     }
   },
 );
+
+export const getDeliveryZonePostalCodes = cache(
+  async (locationId: string): Promise<string[]> => {
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from("delivery_zones")
+        .select("postal_code")
+        .eq("location_id", locationId)
+        .order("postal_code");
+
+      if (error) return [];
+      return data.map((zone) => zone.postal_code);
+    } catch {
+      return [];
+    }
+  },
+);

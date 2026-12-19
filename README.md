@@ -51,6 +51,18 @@ Set the same password policy manually in **Supabase Dashboard → Authentication
 
 The application currently loads no analytics, tracking, external maps, embeds, or runtime third-party fonts. `next/font` bundles the selected fonts with the deployment. Only essential authentication cookies and the documented local device storage are used before/without optional consent. Keep this inventory and the legal templates reviewed by a qualified professional before launch.
 
+## Customer images
+
+The homepage hero currently uses `public/placeholders/hero-wide.svg`. Replace that
+file at the same path to change the hero without touching page code, or update the
+`src` in `app/page.tsx` when moving to a differently named asset. Keep the wide
+aspect ratio and optimize the replacement before deployment.
+
+Menu photos come from uploads in **Admin → Speisekarte → Artikel** and are stored
+in the Supabase `menu-images` bucket. Customer cards render those URLs through the
+shared `MenuImage` component. Until a photo is uploaded, they show the decorative
+local asset `public/placeholders/menu-item.svg` with no network request.
+
 ## Supabase database
 
 Migrations live in `supabase/migrations`. The primary location and real menu are versioned there; `supabase/seed.sql` is intentionally empty until separate local-only fixtures are needed.

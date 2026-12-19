@@ -31,7 +31,7 @@ export function buttonClassName({
   className?: string;
 } = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-extrabold tracking-wide transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center gap-2 rounded-full font-extrabold transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember disabled:cursor-not-allowed",
     variants[variant],
     sizes[size],
     className,
