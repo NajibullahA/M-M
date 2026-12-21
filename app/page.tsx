@@ -38,15 +38,27 @@ async function HomeContent() {
   return (
     <main id="main-content" className="overflow-hidden">
       <section className="bg-charcoal relative isolate min-h-[38rem] text-white sm:min-h-[42rem]">
-        <Image
-          src="/placeholders/hero-wide.svg"
-          alt=""
-          aria-hidden="true"
-          fill
-          preload
-          sizes="100vw"
-          className="-z-20 object-cover"
-        />
+        <picture>
+          <source
+            media="(max-width: 767px)"
+            srcSet="/placeholders/hero-wide-mobile.svg"
+            type="image/svg+xml"
+          />
+          <source
+            media="(max-width: 1024px)"
+            srcSet="/placeholders/hero-wide-ipad.svg"
+            type="image/svg+xml"
+          />
+          <Image
+            src="/placeholders/hero-wide.svg"
+            alt=""
+            aria-hidden="true"
+            fill
+            fetchPriority="high"
+            sizes="100vw"
+            className="-z-20 object-cover"
+          />
+        </picture>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/55 to-black/20" />
         <div className="site-container flex min-h-[38rem] items-end py-12 sm:min-h-[42rem] sm:py-16 lg:py-20">
           <div className="max-w-3xl">
